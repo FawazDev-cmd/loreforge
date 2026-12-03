@@ -8,7 +8,7 @@ The project is local-first and deterministic by default. Providers, authenticati
 
 ## Demo
 
-**Video demo:** [Watch the LoreForge demo](https://youtu.be/3K6DPf49Cp4)
+**Video demo:** [Watch the LoreForge demo](https://youtu.be/Rc5Mw40AP90)
 
 ### Live demo access
 
@@ -21,7 +21,7 @@ The live deployment uses a shared demo access code.
 The demo account is intended for exploring the document workspace, AskMe, citations, and engineering operations.
 
 Raw URL:
-https://youtu.be/3K6DPf49Cp4
+https://youtu.be/Rc5Mw40AP90
 
 ## Key Capabilities
 
