@@ -1,6 +1,6 @@
 # LF-EVAL-001 · Paired retrieval benchmark
 
-**Status** — Milestone 3 is implemented and validated on `feat/lf-eval-001-live-integration`, based on Milestone 2 commit `5a37de4eff2af7d0a4494dd43f54ee061d9fe158`. Awaiting review before commit.
+**Status** — Milestone 4A is implemented and validated on `feat/lf-eval-001-pilot-corpus`, based on Milestone 3 commit `d15da55c0c4361a5540e98ae648a51bb7527efad`. Awaiting review before commit. The five Acme PDFs are approved for the pilot only.
 
 Compare hybrid BM25 + vector + RRF with the existing CrossEncoder disabled and enabled. Measure the effect of changing the ranking of the same candidates at a final cutoff of five.
 
@@ -24,13 +24,17 @@ Compare hybrid BM25 + vector + RRF with the existing CrossEncoder disabled and e
 
 [`live_cli.py`](../../src/loreforge/evaluation/live_cli.py) preflights a pinned, read-only SQLite backup and offline CPU model directories. The [integration adapter](../../src/loreforge/evaluation/live_integration.py) calls the existing durable BM25/vector/RRF path and checks corpus membership, chunk hashes, vector compatibility, and model artifacts before the paired run. Final review restricted model loading to supported standalone text modules, guarded against artifact drift during preflight, and made the synthetic probe distinct from judged queries. The CLI emits provenance JSON by default. `--run` adds one paired pass. Final validation passed 34 focused cases and 705 selected regression tests.
 
+## Milestone 4A delivered
+
+[`pilot_corpus.py`](../../src/loreforge/evaluation/pilot_corpus.py) pins the approved PDF blobs and generated the [pilot inventory](../../demo-data/lf-eval-001-pilot/inventory.json) and [validated manifest](../../demo-data/lf-eval-001-pilot/corpus.json) for 23 pages and 52 chunks. Final review independently regenerated both artifacts from the checkpoint blobs. Preparation accepts exact CRLF conversion only, rejects nonlocal output paths, and can build a dedicated SQLite store from a trusted local encoder export. Tests used a fake encoder. Fourteen focused tests and 514 selected regression tests passed.
+
 ## Remaining implementation boundary
 
-A real run needs an approved corpus, independent judgments, pinned models, and a frozen backup with trusted preparation provenance. Representative warm-up, repeated-run orchestration, variability analysis, and real-runtime resource measurements remain pending. The fixture CLI and production query behavior are unchanged by the local wiring.
+A pilot run needs independent judgments, a verified standalone encoder and reranker, a pinned SQLite store, and sufficient CPU memory headroom. The default encoder was missing from the cache locations checked during the audit. The cached CrossEncoder still needs a verified standalone export. Model downloads, real inference, measured runs, and a final 50-query corpus remain outside Milestone 4A approval.
 
 ## Open inputs and resource limits
 
-- **Unverified** — Approved corpus, independent judgments, real model loading, vector provenance, and resource use. The integration tests use a temporary SQLite database and fake model inference. No live benchmark has run.
+- **Unverified** — Independent judgments, real model loading, vector provenance, and resource use. The pilot artifacts contain source and chunk metadata and declared model revisions. Production of a real pilot store and a measured benchmark remain pending.
 - **Known cost** — Durable retrieval reloads the eligible data and rebuilds indexes per query. The audit established no minimum RAM requirement. If a constrained laptop cannot complete the pilot reliably, run both arms on the same pinned Linux CPU runtime with an isolated PostgreSQL instance. Record resources and scope latency claims to that runtime.
 
-**Next action** — Review the final Milestone 3 patch before authorizing a commit.
+**Next action** — Review the Milestone 4A source pins, inventory, and manifest before authorizing a commit.

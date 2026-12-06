@@ -11,6 +11,7 @@ from importlib import import_module
 from importlib.metadata import version
 from json import dumps
 from pathlib import Path
+from types import ModuleType
 from uuid import UUID
 
 from loreforge.database.retrieval import (
@@ -22,6 +23,7 @@ from loreforge.embeddings.local import LocalSentenceTransformerProvider
 from loreforge.evaluation.live_dataset import (
     CorpusManifest,
     JudgmentStatus,
+    ModelSnapshot,
     load_benchmark_dataset,
 )
 from loreforge.evaluation.live_integration import (
@@ -242,14 +244,16 @@ def _runtime_metadata() -> dict[str, object]:
     }
 
 
-def _local_models(
-    corpus: CorpusManifest,
-    embedding_dir: Path,
-    reranker_dir: Path,
-    threads: int,
-) -> tuple[
-    LocalSentenceTransformerProvider, LocalCrossEncoderReranker, dict[str, object]
-]:
+_CPU_MODEL_OPTIONS = dict(
+    device="cpu",
+    backend="torch",
+    local_files_only=True,
+    trust_remote_code=False,
+    token=False,
+)
+
+
+def _cpu_runtime(threads: int) -> tuple[ModuleType, dict[str, object]]:
     os.environ.update(
         HF_HUB_OFFLINE="1",
         TRANSFORMERS_OFFLINE="1",
@@ -262,45 +266,60 @@ def _local_models(
     torch = import_module("torch")
     torch.set_num_threads(threads)
     torch.set_num_interop_threads(1)
-    sentence_transformers = import_module("sentence_transformers")
-    options = dict(
-        device="cpu",
-        backend="torch",
-        local_files_only=True,
-        trust_remote_code=False,
-        token=False,
-    )
-    embedding_path, reranker_path = (
-        str(embedding_dir.resolve()),
-        str(reranker_dir.resolve()),
-    )
-    embedder = LocalSentenceTransformerProvider(
-        model_name=corpus.embedding_model.model_name,
-        batch_size=corpus.embedding_model.batch_size,
-        _model_factory=lambda _: sentence_transformers.SentenceTransformer(
-            embedding_path, **options
+    return import_module("sentence_transformers"), {
+        "device": "cpu",
+        "torch_threads": torch.get_num_threads(),
+        "torch_interop_threads": torch.get_num_interop_threads(),
+        "omp_threads": threads,
+        "mkl_threads": threads,
+        "tokenizer_parallelism": False,
+        "local_files_only": True,
+    }
+
+
+def _cpu_embedder(
+    snapshot: ModelSnapshot, directory: Path, library: ModuleType
+) -> LocalSentenceTransformerProvider:
+    path = str(directory.resolve())
+    return LocalSentenceTransformerProvider(
+        model_name=snapshot.model_name,
+        batch_size=snapshot.batch_size,
+        _model_factory=lambda _: library.SentenceTransformer(
+            path, **_CPU_MODEL_OPTIONS
         ),
     )
+
+
+def create_cpu_embedding_provider(
+    snapshot: ModelSnapshot, directory: Path, threads: int
+) -> tuple[LocalSentenceTransformerProvider, dict[str, object]]:
+    """Configure the local CPU encoder for an already verified snapshot."""
+    library, runtime = _cpu_runtime(threads)
+    return _cpu_embedder(snapshot, directory, library), runtime
+
+
+def _local_models(
+    corpus: CorpusManifest,
+    embedding_dir: Path,
+    reranker_dir: Path,
+    threads: int,
+) -> tuple[
+    LocalSentenceTransformerProvider, LocalCrossEncoderReranker, dict[str, object]
+]:
+    library, runtime = _cpu_runtime(threads)
+    embedder = _cpu_embedder(corpus.embedding_model, embedding_dir, library)
+    reranker_path = str(reranker_dir.resolve())
     reranker = LocalCrossEncoderReranker(
         model_name=corpus.reranker_model.model_name,
         batch_size=corpus.reranker_model.batch_size,
-        _model_factory=lambda _: sentence_transformers.CrossEncoder(
-            reranker_path, **options
+        _model_factory=lambda _: library.CrossEncoder(
+            reranker_path, **_CPU_MODEL_OPTIONS
         ),
     )
     return (
         embedder,
         reranker,
-        {
-            "device": "cpu",
-            "torch_threads": torch.get_num_threads(),
-            "torch_interop_threads": torch.get_num_interop_threads(),
-            "omp_threads": threads,
-            "mkl_threads": threads,
-            "tokenizer_parallelism": False,
-            "local_files_only": True,
-            "warmup": "synthetic-query-and-pair-preflight",
-        },
+        runtime | {"warmup": "synthetic-query-and-pair-preflight"},
     )
 
 

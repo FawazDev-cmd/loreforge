@@ -330,3 +330,56 @@ dimensions and usability, and compatibility with query embeddings. Run on a
 clean checkout for reproducible provenance and keep all inputs frozen for the
 duration. This profile performs one pass with a synthetic warm-up. Real-corpus
 pilot timing, repeated-run orchestration, and variability analysis are pending.
+
+## Acme pilot corpus preparation
+
+The five checked-in Acme PDFs are approved for the pilot. Their exact paths and
+byte SHA-256 pins are in [`pilot_corpus.py`](../src/loreforge/evaluation/pilot_corpus.py).
+[`inventory.json`](../demo-data/lf-eval-001-pilot/inventory.json) records page and
+chunk positions, source and normalized text hashes, chunking, and parser
+provenance. [`corpus.json`](../demo-data/lf-eval-001-pilot/corpus.json) is the
+validated v1 manifest to which future pilot judgments must bind. The Windows
+checkout converts all five source blobs to CRLF, which triggered pypdf
+`incorrect startxref pointer(1)` and object-stream recovery during the audit.
+Preparation ingests the exact pinned Git blob bytes. It reverses CRLF conversion
+only when the result matches the pinned digest and the original is its exact
+CRLF rendering. With pypdf 6.14.2, the pinned bytes yielded 23 pages and 52
+chunks without those warnings. Freeze the exact source bytes and parser version.
+A repaired or regenerated PDF changes the source hash and requires a new
+snapshot and judgment review.
+
+Document IDs use UUIDv5 with the namespace recorded in the inventory and the
+name `{source_path}:{source_sha256}`, where the path is relative to the checkout
+with POSIX separators. The existing ingestion pipeline applies 1,000-character
+chunks with 150 characters of overlap. Its chunk IDs bind the document ID,
+page, chunk index, settings, and exact normalized text. Source pins are checked
+before parsing. Both JSON files can be regenerated without a model into a new
+directory with an existing parent:
+
+```powershell
+.\.venv\Scripts\python.exe -m loreforge.evaluation.pilot_corpus --output-dir pilot-rebuild
+```
+
+The manifest pins the upstream [MiniLM encoder revision](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2/tree/1110a243fdf4706b3f48f1d95db1a4f5529b4d41)
+and [CrossEncoder revision](https://huggingface.co/cross-encoder/ms-marco-MiniLM-L6-v2/tree/233902d25c440f23af6f7d6e94d2946bac0bee0a)
+with batches of eight. These are preparation settings, and the JSON inventory
+does not certify local model files or stored vectors.
+
+Once separately authorized and supplied with the approved standalone encoder
+export and its trusted tree digest, the same command can build the SQLite store:
+
+```powershell
+.\.venv\Scripts\python.exe -m loreforge.evaluation.pilot_corpus `
+  --output-dir pilot-with-vectors --build-store `
+  --encoder-dir embedding-model --encoder-tree-sha256 '<trusted-sha256>'
+```
+
+The opt-in mode verifies the encoder before initializing it and again after
+embedding. It uses the local-only CPU adapter at one thread and verifies the
+stored membership, text hashes, and vectors. A successful build publishes
+`benchmark.sqlite` and `provenance.json` with the two JSON files. Provenance
+records the actual encoder tree digest, dimensions, runtime settings,
+dependency versions, lockfile hash, and frozen database and manifest digests.
+Use a new directory on local storage. The command rejects network and URL
+output paths, preserves an existing output directory, and publishes no partial
+artifacts on failure.

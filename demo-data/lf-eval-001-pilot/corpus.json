@@ -1,0 +1,258 @@
+{
+  "chunking": {
+    "chunk_overlap": 150,
+    "chunk_size": 1000
+  },
+  "documents": [
+    {
+      "chunks": [
+        {
+          "chunk_id": "0afef09b-a4dd-5342-bad9-f855352c9c67",
+          "text_sha256": "29802e523b759f4d900188234f87077f7e34bf1a29eacc8b1f62250f2413314c"
+        },
+        {
+          "chunk_id": "d58ee158-9f7d-57c2-95d6-4be495ef963d",
+          "text_sha256": "10136e6bc171a449353c8a763f24d8396cc8406b9b8a98a8e66103e6eea85b7b"
+        },
+        {
+          "chunk_id": "40a51539-92b8-5fe9-95e9-7c3b804a68cd",
+          "text_sha256": "b99475bb7390fd9620e1e4990d201ce6de5d7f88f5f7c2b8adf2e00dd0f86771"
+        },
+        {
+          "chunk_id": "0a098719-9c31-55e7-afb0-73f6c9176a4b",
+          "text_sha256": "ff631ca0ea03dad0356b77e057a54aa7c93384ccc37c10538449790c8acc7f2e"
+        },
+        {
+          "chunk_id": "29412e50-bf50-5fbe-90e3-a546dfcde9c0",
+          "text_sha256": "d2bb7f3cb57849bd2d331afca85c6e2c4f427d033b12afc1c87d62c449173c00"
+        },
+        {
+          "chunk_id": "3ac1ff70-5f22-5edd-b301-8afaa78b1275",
+          "text_sha256": "d65a9942999fb24712c54cf73ab275a23fdc8a57eef7bfd3b1389154037163ef"
+        },
+        {
+          "chunk_id": "1aaea320-d078-5ff3-b621-2b7ca9ec6571",
+          "text_sha256": "0cece4b3ba73a4158b0deaf34bccb03960469ce7a1e7ee0021ba7cac8f6a2546"
+        },
+        {
+          "chunk_id": "a71ce826-d645-5faf-8834-ba30e9cbcf72",
+          "text_sha256": "3036dca5bad3c112b84534e4a8478a8e406bebdc23e924f8bcab6797e66e27a0"
+        },
+        {
+          "chunk_id": "c08e71e5-f306-50b0-aed9-166dc56ae739",
+          "text_sha256": "4744949b3a82f27d4812a30c08f6b3616af995690844b38406d92e21dd45db5b"
+        },
+        {
+          "chunk_id": "8363e41e-e65b-5d3e-8f6b-45f7d1388cfb",
+          "text_sha256": "7190d2cf8d7bfbf826eac0b25734ca9e021f49160045f8a2617307e8c0e0cf8a"
+        }
+      ],
+      "document_id": "2dd4a136-8625-5e62-bdc1-0026c806b544",
+      "source_sha256": "6436c2cee3f26e5644242e46cc300f6faf1fc183f04772c10c2e91bd465cfa1f"
+    },
+    {
+      "chunks": [
+        {
+          "chunk_id": "53f26c2b-97f6-5d0e-80ea-aceb4852574e",
+          "text_sha256": "a9e3846e0bccd9b282304a0b04f3c03819ec8fec9c8d58f703a3a6f928e354f5"
+        },
+        {
+          "chunk_id": "1651021d-4f16-57d1-8be4-d466b22ecfbe",
+          "text_sha256": "e55f626eb63d5a44f661ba937b73af3c05c9d629c5e9cf641a25b63b860bbd82"
+        },
+        {
+          "chunk_id": "3666eea7-4e8e-50b5-a457-77650cf59e8f",
+          "text_sha256": "fa4dd21790c0599cf001475a73a528cba54cb25f5880207573c4ebc1285649e5"
+        },
+        {
+          "chunk_id": "f29ef0e5-7c80-5230-bdc8-c5c00146e106",
+          "text_sha256": "be1b035f4e0054e6b94d766f4a5a0c82986f07e0f30529670e343de7ff038a36"
+        },
+        {
+          "chunk_id": "1e3dfb8f-772d-5cfe-bab4-16f686add858",
+          "text_sha256": "1a70c879223e1f7cde5548aa175a5c68e235ad8eb9d41af7f2b194e773107b80"
+        },
+        {
+          "chunk_id": "33338546-c5c7-540a-9c5d-487ae1d9b051",
+          "text_sha256": "559a3bfa1e821e27e68a62b2fcff83bc2245a06d2562b3e415e57df78dc8c4c0"
+        },
+        {
+          "chunk_id": "1ff58611-2b67-597f-9c65-a01fc06bbdd8",
+          "text_sha256": "8a9f853fe3a9366add522a8fbf0313867a937ee49343174d52f03314197fc4bc"
+        },
+        {
+          "chunk_id": "cae46be4-91e0-5dbb-9dd6-dbced5d95c80",
+          "text_sha256": "fc300e1e3845a7dbf9fbd892b35d24e988e5f393aef82f6893662615d5749dd2"
+        },
+        {
+          "chunk_id": "429b3b6d-7199-5d1b-9daf-58fa86e5fc2c",
+          "text_sha256": "f7c2d323534f8b058557ea8a8ca42441719a5e718b3b2e436f89234bd6938a96"
+        },
+        {
+          "chunk_id": "1f25841a-ecf8-51a2-a504-144baa060f0a",
+          "text_sha256": "272401d33b9f0fb41d1cac9431f3e4306f12f0d2d18244453d83f37ce58a3541"
+        }
+      ],
+      "document_id": "377cc05b-4d4b-50c4-aace-4a9fecdd266b",
+      "source_sha256": "32b032a9a0a675ba772794e55d41e49bf0a24365e0895ed248c89d371a533a2c"
+    },
+    {
+      "chunks": [
+        {
+          "chunk_id": "241dd18d-5617-533e-8f9f-aa5ab4df7b93",
+          "text_sha256": "a872abaae776bc32873215b322ff60d01ea471927539e5971bbb9449c521314d"
+        },
+        {
+          "chunk_id": "8bec17ca-a966-54c9-90f5-e08a45325c7e",
+          "text_sha256": "cfa543afc8917e6dbc480619f3eeb2aa530493b1d9aa96372716ee1d0ca534b2"
+        },
+        {
+          "chunk_id": "c82850ec-ed5c-5405-8a48-2af4faf868ad",
+          "text_sha256": "a42fe3a32ebe737fa75624cb6f36814b5b966322ccc5502a71af66705eb457f0"
+        },
+        {
+          "chunk_id": "89622f9a-bfbd-5160-a55d-5971c0663ec0",
+          "text_sha256": "e7bfe5406a6e8cf491238c1f95472ec88c0c749c54e941f064b13470dc426365"
+        },
+        {
+          "chunk_id": "cd183b8d-e47d-5ae4-bdd0-b058a0bc824b",
+          "text_sha256": "0fe217aec5e14cd82de3a35e1391c987b27b41707577bd0606009df516b305d4"
+        },
+        {
+          "chunk_id": "058b7539-82b3-5631-8930-5b842332d08b",
+          "text_sha256": "58a090525aca3b7d7aa35d024632bbf526eae29ba4f71f8e66134045f8af13cc"
+        },
+        {
+          "chunk_id": "9b92f598-dcaa-5e34-b17c-365281ef5310",
+          "text_sha256": "88adc895af5c916470b7835cc4141e114a572d0bd015feee585df93106cd1980"
+        },
+        {
+          "chunk_id": "c61696cc-a3ba-52a8-844c-8a10e38e55ec",
+          "text_sha256": "7d05764fd742ffdae2a860f0d907c4aeb7b06c2b916735b2d745e88c3fae7ec1"
+        },
+        {
+          "chunk_id": "c8259f24-9ec5-5419-876a-3b8abd7ee16b",
+          "text_sha256": "e210a1edebd552302668b3f5fed39721fb72f2a38845330cb218c648ff84d711"
+        },
+        {
+          "chunk_id": "970a75f9-b1c6-5507-8e47-994c4ea113f4",
+          "text_sha256": "2b180a3dcb5154f46e6930c4575d6d910d668cefc9cb3b2380793c1826f876ab"
+        }
+      ],
+      "document_id": "99c2294d-458b-5a03-8203-0e3c831ef62a",
+      "source_sha256": "70b8cf160e0e651b1b2ff9cc442d4cbad4ad3cd0f2f9915e7c357764ed858f5a"
+    },
+    {
+      "chunks": [
+        {
+          "chunk_id": "b67a90bd-7d32-5b50-a82f-e5a7a51e9d79",
+          "text_sha256": "dac8749f6bbbfdf59c4b10e4cb24a5481be5d0026777d2870ba1ec29c77f15e1"
+        },
+        {
+          "chunk_id": "d480cbb6-10f2-5b78-918a-2e5dba2d5378",
+          "text_sha256": "d538d29ef79b2ed6912c773b4b734ba8b645956db1e7b1fd916f0f8d579b6532"
+        },
+        {
+          "chunk_id": "dd417b3b-08f2-500a-ae4e-ade183f57e42",
+          "text_sha256": "93676e8250d5410884abad5ab0afe8285912ef775605fd096c786dfd0b686c21"
+        },
+        {
+          "chunk_id": "8b6eb6c6-e714-5ea0-b51a-47eafca604c4",
+          "text_sha256": "565bdcc242e63dc96cbf7739a2704067723e236038dadc312fd6e7facceedc96"
+        },
+        {
+          "chunk_id": "42149a9e-b1dc-5dee-8d2a-950e4943d0a9",
+          "text_sha256": "ff44d56f89ef25521561b7d98cc5f04d6cfbc627fe4772ac8b47de3a93479b13"
+        },
+        {
+          "chunk_id": "22f503a7-6cd0-5330-ace1-232390ee9bde",
+          "text_sha256": "e06cb72e6c267ca19b78e2ac3e0ccdc922d34eeac389b553bda12ffec4f9d3ee"
+        },
+        {
+          "chunk_id": "c92133d2-ae47-5a71-8bb4-0992331f0831",
+          "text_sha256": "291958acc657af21386e575d58fc266fe2349095e936dc9f68799b692d556729"
+        },
+        {
+          "chunk_id": "da8743ac-ae64-55c8-9248-ea8caebeafbd",
+          "text_sha256": "95107ff3a144695fb941fab185bd2f009fa62e6957f63d8b7d8934da0208df96"
+        },
+        {
+          "chunk_id": "6dcc1134-952e-593c-8ca5-5492c90a30f8",
+          "text_sha256": "0f04dc5a190e26c734f495d90407c3c0314debf3210f89f1894e30d8be1c2f1e"
+        },
+        {
+          "chunk_id": "4a058db9-a285-5b6b-a6f2-28dd7443f28f",
+          "text_sha256": "7c428a1ada5a917fc506e3376d1e3292be923b66dc3bd9dc44977e39dc707b7b"
+        },
+        {
+          "chunk_id": "d1270a5d-ec32-5b2c-9eb7-dca5c286fd5a",
+          "text_sha256": "1302ea34368c1f593d23c1e99383f391a392d0859165501eed800f24fc090861"
+        }
+      ],
+      "document_id": "e5d4a815-1407-50c9-b339-4d568ecc76f6",
+      "source_sha256": "2555e45606d71a327f9babe716adda20a5525f7285a7282b8d165b40d79bd53f"
+    },
+    {
+      "chunks": [
+        {
+          "chunk_id": "3aba7d15-541d-584d-94f3-008f47ccdcb7",
+          "text_sha256": "07a9d4d983cd430fdd0d9420ec91798b88dda30fab70dc4a5841079abbdf2be8"
+        },
+        {
+          "chunk_id": "ff9686e6-3687-51cf-9988-1cd1242e7d34",
+          "text_sha256": "a6058aa389de17f0b1373169b67091ab3315d956190a1de826b48cec29757e72"
+        },
+        {
+          "chunk_id": "bbde4959-6b8c-5b71-b078-2ada8a802ee0",
+          "text_sha256": "0bd857864371a608d48277d82e8a7c18920ee7c06c23e4f800b5407f414235f2"
+        },
+        {
+          "chunk_id": "bb201a93-c0eb-51b8-8bfb-4fd844fd4359",
+          "text_sha256": "0f9ba27b77023656e35cc06c090f34f9377f805f6cebe390adb5919dc45e80f9"
+        },
+        {
+          "chunk_id": "b05845ea-ae5e-5699-b959-733c2bba4ff9",
+          "text_sha256": "0d559739d8deb7f9c50e10010fc938cd8235f9a9fac44ebc7301506fff4e5b99"
+        },
+        {
+          "chunk_id": "45e1453f-f249-5a75-9f36-c33cb8781ed4",
+          "text_sha256": "7b9a9f96a3b549d782c4926f4646a0191f40d94f3f2382dbdd9065aecd3353d7"
+        },
+        {
+          "chunk_id": "aba0052c-2f90-5f54-950d-3bf452d8a6fe",
+          "text_sha256": "621fc964eb286cd0f7acc5fa187f5ae3c410073aa734a1864f94f22563c129d5"
+        },
+        {
+          "chunk_id": "bf2bbb8b-d378-50ca-aa91-538ba13c230c",
+          "text_sha256": "5f56cd33e67a4df1a318da06be394aac47fb86b185eb4cb3fe963128bccfd6ff"
+        },
+        {
+          "chunk_id": "c3c0178c-3453-555e-bcdb-94f669f1e440",
+          "text_sha256": "492c698fadc54babf92c17c4ba8cb6170694c0ac4ff8181d3e392ae7f4ab0b70"
+        },
+        {
+          "chunk_id": "a97f5cab-7bcd-52fd-9d8c-059308c8b9a9",
+          "text_sha256": "9585ed2cf906af52388885838ed47d8ad331518965497f2d9010bbeb247c91ac"
+        },
+        {
+          "chunk_id": "b4788451-a8c4-5052-895d-410d81708e39",
+          "text_sha256": "c450c80b13e436a85d30a54bbb5e1c7000724e2416b8582c87601a011e184fe9"
+        }
+      ],
+      "document_id": "2484207c-0847-51ff-b120-7c17f73448b6",
+      "source_sha256": "1067847d0e06929c88fff3821722e12a0fa476edfbb4d3db95a5e8b5bb99e82f"
+    }
+  ],
+  "embedding_model": {
+    "batch_size": 8,
+    "model_name": "sentence-transformers/all-MiniLM-L6-v2",
+    "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
+  },
+  "reranker_model": {
+    "batch_size": 8,
+    "model_name": "cross-encoder/ms-marco-MiniLM-L6-v2",
+    "revision": "233902d25c440f23af6f7d6e94d2946bac0bee0a"
+  },
+  "schema_version": "1.0",
+  "snapshot_id": "lf-eval-001-acme-pilot-v1"
+}
