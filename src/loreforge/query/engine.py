@@ -40,8 +40,8 @@ from loreforge.reranking import (
     RerankerProvider,
 )
 from loreforge.reranking.pipeline import (
-    rerank_hybrid_results,
     passthrough_rerank_hybrid_results,
+    rerank_hybrid_results,
 )
 from loreforge.retrieval import (
     HybridSearchResult,
