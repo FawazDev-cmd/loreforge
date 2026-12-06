@@ -219,3 +219,48 @@ judgments, rubric, and provenance with the corpus manifest. A `no_evidence` stat
 records the outcome of that review. Input validation checks its consistency with
 the labels supplied. Retain private texts and annotation records in the approved
 data location.
+
+## Offline paired runner
+
+Call `loreforge.evaluation.live_runner.run_paired_benchmark()` with a validated
+`BenchmarkDataset`, a controlled candidate provider, and a `RerankerProvider`.
+The candidate provider accepts a `HybridSearchRequest`, the query's
+`RetrievalFilter`, and the RRF constant and returns a `HybridSearchResponse` in
+RRF order. `PairedRunConfig` defaults to semantic/lexical/fused depths of
+10/10/10 and an RRF constant of 60. The final cutoff is 5. Reports record these
+settings and the declared dataset, corpus, and model identifiers. Callers supply
+the actual providers and control their configuration.
+
+Each judged query triggers one retrieval call. The runner checks that the
+response matches the query, fits the requested depth, and contains only chunk
+and document IDs within the query's scoped corpus. Both arms receive the same
+candidate tuple. The baseline keeps RRF order, and the reranked arm scores the
+full pool before taking five. The existing scorer receives only the top five
+IDs for Recall@5, MRR@5, and optional nDCG@5. Aggregate quality averages use
+successful pairs with per-metric counts. A binary-only query contributes to
+recall and MRR, and nDCG uses the graded subset. Unjudged and verified
+no-evidence queries are recorded and counted separately without provider calls.
+
+Each query records candidate and final IDs and ranks, per-arm quality, and
+reranked-minus-baseline deltas where both arms complete. Failed attempts retain
+their measured stage time and a failure category, and a reranker failure keeps
+the completed baseline. An empty candidate pool is a completed pair with zero
+quality on judged queries and no reranker scoring call.
+
+The runner measures the retrieval provider call, passthrough selection, and
+reranking as separate intervals. It rejects nonfinite or backward clock readings
+across the run. Baseline end-to-end latency is calculated per query as retrieval
+plus selection. Reranked end-to-end latency is calculated as the same retrieval
+time plus the reranking stage, including request construction, scoring, and
+ordering. Measuring one pair executes retrieval only once.
+Reranking-only latency is unavailable for empty pools, while reranked
+end-to-end latency includes the empty-stage overhead. Candidate verification,
+metric scoring, and report construction are outside timed stages. Latency
+p50/p95 use nearest rank on each series of individual observations, with arm
+totals calculated before taking percentiles. Sample counts include only
+successful observations for that series and can differ between arms. Empty
+series report a count of zero and absent statistics.
+
+The runner returns one in-memory report for one pass in dataset order. Corpus
+artifact verification, model warm-up, repeated-run orchestration, and report
+export remain separate from this API.

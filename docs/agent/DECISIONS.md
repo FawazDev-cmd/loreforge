@@ -8,9 +8,9 @@
 | The offline fixture evaluation is a deterministic regression check with stored observations. | [Evaluation guide](../evaluation.md) and [`evaluation/runner.py`](../../src/loreforge/evaluation/runner.py) |
 | Repository agent context lives in root `AGENTS.md` and `docs/agent/`, with `.ai/` reserved for ignored local context. | [Agent instructions](../../AGENTS.md) and [`.gitignore`](../../.gitignore) |
 | Milestone 1 keeps the query dataset separate from the corpus manifest. Labels pin the snapshot ID and canonical manifest digest, and query status explicitly records judged, unjudged, or verified no evidence. | [`live_dataset.py`](../../src/loreforge/evaluation/live_dataset.py) and [input format](../evaluation.md#live-retrieval-benchmark-inputs) |
+| Milestone 2 uses one shared fused pool per judged query. Quality means use completed pairs, and latency summaries report successful sample counts for each stage or arm. Both arm totals include the same shared retrieval duration. | [`live_runner.py`](../../src/loreforge/evaluation/live_runner.py) and [runner timing](../evaluation.md#offline-paired-runner) |
 
 ## LF-EVAL-001 decisions proposed for review
 
-- Use a paired comparison over one live fused pool per query and repeat. This isolates reranking from changes to candidate generation.
 - Use the existing durable retrieval path for the primary comparison. An in-memory index reuse profile measures a different path and would have separate timing results.
 - Add the live workflow alongside the fixture regression runner. Keep judgment provenance separate from observed rankings and treat measured quality and latency as results of the experiment.

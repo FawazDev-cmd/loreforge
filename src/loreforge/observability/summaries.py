@@ -1,6 +1,7 @@
 """Latency summary helpers."""
 
 from math import ceil
+from statistics import mean
 
 from loreforge.observability.models import LatencySummary, RequestTrace
 from loreforge.observability.recorder import InMemoryMetricsRecorder
@@ -11,13 +12,20 @@ def summarize_latencies(traces: tuple[RequestTrace, ...]) -> LatencySummary:
     if not traces:
         msg = "traces must contain at least one trace"
         raise ValueError(msg)
-    values = tuple(float(trace.duration_ms) for trace in traces)
+    return summarize_latency_values(tuple(trace.duration_ms for trace in traces))
+
+
+def summarize_latency_values(values: tuple[float, ...]) -> LatencySummary:
+    """Summarize measured milliseconds with nearest-rank percentiles."""
+    if not values:
+        msg = "values must contain at least one latency"
+        raise ValueError(msg)
     sorted_values = tuple(sorted(values))
     return LatencySummary(
         count=len(values),
         minimum_ms=float(sorted_values[0]),
         maximum_ms=float(sorted_values[-1]),
-        mean_ms=float(sum(values) / len(values)),
+        mean_ms=float(mean(values)),
         p50_ms=_nearest_rank(sorted_values, 0.50),
         p95_ms=_nearest_rank(sorted_values, 0.95),
     )
