@@ -184,8 +184,8 @@ each chunk UUID and its text SHA-256 digest. Use a 40-character lowercase commit
 hash or a 64-character lowercase artifact SHA-256 digest for each model revision.
 Hash the original source bytes and the exact normalized chunk text encoded as
 UTF-8. The loader validates digest syntax and manifest linkage. Verification of
-the source bytes, stored chunks, embeddings, and model artifacts will happen when
-the corpus is prepared for a live run.
+the original source bytes belongs to corpus preparation. The local preflight
+described below checks the stored chunks, vectors, and model artifacts.
 
 The query dataset has a `name`, the same `snapshot_id`, the
 `corpus_manifest_sha256`, and a `queries` array. Obtain the manifest digest from
@@ -264,3 +264,69 @@ series report a count of zero and absent statistics.
 The runner returns one in-memory report for one pass in dataset order. Corpus
 artifact verification, model warm-up, repeated-run orchestration, and report
 export remain separate from this API.
+
+## Local real-pipeline profile
+
+Use a Git checkout and the existing locked Python 3.13 environment. Supply the
+approved manifest and judged dataset, a standalone SQLite backup, and two
+pre-staged standalone model directories. This profile uses the same SQLAlchemy
+retrieval repositories, exact cosine search, BM25, RRF, and local CrossEncoder as
+LoreForge. It measures the SQLite CPU runtime. PostgreSQL latency requires its
+own run and environment.
+
+Prepare the SQLite backup in a separate offline process. Initialize LoreForge's
+SQLAlchemy schema with `Base.metadata.create_all(engine)` against a fresh
+SQLite file. Use the existing ingestion/chunking and `embed_chunks()` helpers
+with the manifest's stable document IDs, chunking settings, and pinned document
+embedding model. Persist the catalog, chunks, and embeddings using the existing
+SQLAlchemy repositories. Record original source hashes during preparation and
+freeze the database with no active writers or `-wal`, `-shm`, or `-journal`
+files. Retain the SHA-256 of the approved backup with the corpus artifacts.
+
+Use a lowercase SHA-256 model tree digest as the manifest revision, or supply
+`--embedding-tree-sha256` and `--reranker-tree-sha256` as appropriate for
+commit-pinned models. For a commit revision, obtain the trusted tree digest
+from the process that exported that revision. The digest function
+`loreforge.evaluation.live_integration.model_tree_sha256(Path(...))` hashes each
+relative POSIX path, a NUL byte, and that file's binary SHA-256 digest, in sorted
+path order. Use standalone model copies with links dereferenced and built-in
+text modules. Preflight rejects custom module declarations, module paths outside
+the snapshot, external base adapters, and alternate tokenizer references. It
+checks the pins again after the synthetic probes, before allowing measured
+queries. The SQLite pin is also rechecked after a measured pass. Provenance
+linking vectors to the declared document embedding model, original source bytes,
+and a named upstream model commit comes from the approved preparation records.
+
+Run this in a fresh process from the checkout with local paths and actual pins:
+
+```powershell
+.\.venv\Scripts\python.exe -m loreforge.evaluation.live_cli `
+  --dataset queries.json --corpus corpus.json `
+  --database benchmark.sqlite --database-sha256 '<approved-sha256>' `
+  --embedding-dir embedding-model --reranker-dir reranker-model `
+  --threads 1
+```
+
+The default command preflights the corpus and local models, including short
+synthetic inference calls outside measured time, then writes metadata JSON to
+stdout. The probe question is distinct from the judged queries. It warms the
+model processes, and corpus verification warms SQLite and OS caches. Reported
+latency includes query embedding, SQLite reads, temporary index construction,
+search and fusion, and the measured reranking stage. It excludes preflight and
+is neither a cold-start measurement nor a PostgreSQL timing. Add `--run` to
+execute one paired pass and include its report. Exit
+status `0` means success, `1` means the run recorded query failures, and `2`
+means an input, preflight, or execution error. Use explicit safe dataset and
+query identifiers. The JSON includes IDs, metrics, timings, failure categories,
+artifact digests, model IDs, Git revision and dirty flag, Python and dependency
+versions, retrieval settings, and device/thread settings.
+
+The CLI opens SQLite in read-only, immutable mode. That mode assumes the backup
+is frozen and does not provide a consistent snapshot against concurrent writers.
+Model loading uses offline and local-file flags with remote code disabled. It
+leaves `.env` and application configuration untouched. Preflight
+checks exact catalog and chunk membership, chunk text digests, stored vector
+dimensions and usability, and compatibility with query embeddings. Run on a
+clean checkout for reproducible provenance and keep all inputs frozen for the
+duration. This profile performs one pass with a synthetic warm-up. Real-corpus
+pilot timing, repeated-run orchestration, and variability analysis are pending.

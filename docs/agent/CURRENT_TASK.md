@@ -1,6 +1,6 @@
 # LF-EVAL-001 · Paired retrieval benchmark
 
-**Status** — Milestone 2 is implemented and validated on `feat/lf-eval-001-paired-runner`, based on Milestone 1 commit `ed94348043f1e12610a471b9c2a8d2c1fe9d448b`. Awaiting review before commit or Milestone 3.
+**Status** — Milestone 3 is implemented and validated on `feat/lf-eval-001-live-integration`, based on Milestone 2 commit `5a37de4eff2af7d0a4494dd43f54ee061d9fe158`. Awaiting review before commit.
 
 Compare hybrid BM25 + vector + RRF with the existing CrossEncoder disabled and enabled. Measure the effect of changing the ranking of the same candidates at a final cutoff of five.
 
@@ -20,13 +20,17 @@ Compare hybrid BM25 + vector + RRF with the existing CrossEncoder disabled and e
 
 [`live_runner.py`](../../src/loreforge/evaluation/live_runner.py) runs one pass through judged queries with injected candidate and reranker providers. It shares one validated candidate tuple per query and reports cutoff-safe quality, paired deltas, separate stage and arm latency summaries, skipped judgments, and failure categories. Final review verified the timing and metric boundaries and added run-wide clock validation. [Deterministic coverage](../../tests/evaluation/test_live_runner.py) passed 24 focused cases and 594 tests in the relevant regression selection.
 
+## Milestone 3 delivered
+
+[`live_cli.py`](../../src/loreforge/evaluation/live_cli.py) preflights a pinned, read-only SQLite backup and offline CPU model directories. The [integration adapter](../../src/loreforge/evaluation/live_integration.py) calls the existing durable BM25/vector/RRF path and checks corpus membership, chunk hashes, vector compatibility, and model artifacts before the paired run. Final review restricted model loading to supported standalone text modules, guarded against artifact drift during preflight, and made the synthetic probe distinct from judged queries. The CLI emits provenance JSON by default. `--run` adds one paired pass. Final validation passed 34 focused cases and 705 selected regression tests.
+
 ## Remaining implementation boundary
 
-The future live workflow needs corpus artifact verification, opt-in wiring for real providers, model warm-up, repeated-run orchestration, report export, and an integration smoke with pinned models and an isolated database. Preserve the fixture CLI and production query behavior.
+A real run needs an approved corpus, independent judgments, pinned models, and a frozen backup with trusted preparation provenance. Representative warm-up, repeated-run orchestration, variability analysis, and real-runtime resource measurements remain pending. The fixture CLI and production query behavior are unchanged by the local wiring.
 
 ## Open inputs and resource limits
 
-- **Unverified** — Approved corpus, independent judgments, source and model artifact availability, isolated database readiness, peak RAM, and wall time. The runner has been validated with controlled synthetic candidates. No live benchmark has run.
+- **Unverified** — Approved corpus, independent judgments, real model loading, vector provenance, and resource use. The integration tests use a temporary SQLite database and fake model inference. No live benchmark has run.
 - **Known cost** — Durable retrieval reloads the eligible data and rebuilds indexes per query. The audit established no minimum RAM requirement. If a constrained laptop cannot complete the pilot reliably, run both arms on the same pinned Linux CPU runtime with an isolated PostgreSQL instance. Record resources and scope latency claims to that runtime.
 
-**Next action** — Review the final Milestone 2 diff and authorize a commit.
+**Next action** — Review the final Milestone 3 patch before authorizing a commit.

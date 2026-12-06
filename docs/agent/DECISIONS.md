@@ -9,6 +9,7 @@
 | Repository agent context lives in root `AGENTS.md` and `docs/agent/`, with `.ai/` reserved for ignored local context. | [Agent instructions](../../AGENTS.md) and [`.gitignore`](../../.gitignore) |
 | Milestone 1 keeps the query dataset separate from the corpus manifest. Labels pin the snapshot ID and canonical manifest digest, and query status explicitly records judged, unjudged, or verified no evidence. | [`live_dataset.py`](../../src/loreforge/evaluation/live_dataset.py) and [input format](../evaluation.md#live-retrieval-benchmark-inputs) |
 | Milestone 2 uses one shared fused pool per judged query. Quality means use completed pairs, and latency summaries report successful sample counts for each stage or arm. Both arm totals include the same shared retrieval duration. | [`live_runner.py`](../../src/loreforge/evaluation/live_runner.py) and [runner timing](../evaluation.md#offline-paired-runner) |
+| Milestone 3's opt-in local profile uses a pinned read-only SQLite backup and offline CPU models. It exercises LoreForge's durable retrieval algorithms and labels timing as SQLite runtime data. | [`live_cli.py`](../../src/loreforge/evaluation/live_cli.py) and [local profile](../evaluation.md#local-real-pipeline-profile) |
 
 ## LF-EVAL-001 decisions proposed for review
 
