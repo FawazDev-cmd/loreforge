@@ -195,6 +195,51 @@ class FakeModels:
         return tuple(float(index) for index in range(len(pairs)))
 
 
+def test_retrieval_arms_match_durable_scope_and_paired_hybrid(
+    inputs: Inputs,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    models = FakeModels(monkeypatch)
+    args = inputs.arguments()
+    comparison = args[:-2] + ["--run", "--arms", "bm25", "vector", "hybrid"]
+    assert live_cli.main(comparison) == 0
+    result = loads(capsys.readouterr().out)
+    report = result["groups"]["primary"]
+    assert report["k"] == 5 and report["depth"] == 10
+    assert list(report["arms"]) == ["bm25", "vector", "hybrid"]
+    assert [path for path, _ in models.constructed] == [inputs.embedding_dir]
+    assert len(models.queries) == 5 and not models.batches
+    scoped_ids = set()
+    for doc in load_corpus_manifest(inputs.manifest).documents:
+        if doc.document_id == UUID("00000000-0000-4000-8000-0000000000d1"):
+            scoped_ids = {str(chunk.chunk_id) for chunk in doc.chunks}
+    for arm in report["arms"].values():
+        assert arm["judged_count"] == arm["latency"]["count"] == 2
+        assert arm["queries"][0]["recall_at_5"] == 1
+        assert set(arm["queries"][0]["ranked_chunk_ids"]) <= scoped_ids
+    assert live_cli.main(args + ["--run"]) == 0
+    paired = loads(capsys.readouterr().out)["report"]["queries"]
+    assert [row["ranked_chunk_ids"] for row in report["arms"]["hybrid"]["queries"]] == [
+        [item["chunk_id"] for item in row["candidates"]]
+        for row in paired
+        if row["candidates"] is not None
+    ]
+
+
+def test_bm25_only_does_not_load_models(
+    inputs: Inputs, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    models = FakeModels(monkeypatch)
+    args = inputs.arguments()[:-2]
+    assert live_cli.main(args + ["--run", "--arms", "bm25"]) == 0
+    report = loads(capsys.readouterr().out)["groups"]["primary"]
+    assert list(report["arms"]) == ["bm25"]
+    assert not models.constructed
+    assert live_cli.main(args + ["--run", "--arms", "bm25", "bm25"]) == 2
+    assert "distinct" in capsys.readouterr().err
+
+
 def test_default_preflight_checks_runtime_without_measuring_queries(
     inputs: Inputs,
     monkeypatch: pytest.MonkeyPatch,

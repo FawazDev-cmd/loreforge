@@ -20,6 +20,7 @@ from loreforge.database.retrieval import (
     SqlAlchemyRetrievalRepository,
 )
 from loreforge.embeddings.local import LocalSentenceTransformerProvider
+from loreforge.evaluation.live_comparison import RetrievalArm, run_retrieval_comparison
 from loreforge.evaluation.live_dataset import (
     CorpusManifest,
     JudgmentStatus,
@@ -57,7 +58,11 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--database-sha256", required=True)
     parser.add_argument("--embedding-dir", required=True, type=Path)
-    parser.add_argument("--reranker-dir", required=True, type=Path)
+    parser.add_argument("--reranker-dir", type=Path)
+    parser.add_argument(
+        "--arms", nargs="+", choices=list(RetrievalArm), type=RetrievalArm
+    )
+    parser.add_argument("--provisional-dataset", type=Path)
     parser.add_argument(
         "--embedding-tree-sha256", help="Tree pin for a commit revision"
     )
@@ -73,8 +78,16 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
 
+    if args.arms:
+        if not args.run or args.reranker_dir or args.reranker_tree_sha256:
+            parser.error("--arms requires --run and does not accept reranker options")
+    elif args.reranker_dir is None or args.provisional_dataset:
+        parser.error("paired mode requires --reranker-dir and accepts one dataset")
+
     try:
-        output, failed = _execute(args)
+        output, failed = (
+            (_execute_comparison(args), False) if args.arms else _execute(args)
+        )
         sys.stdout.write(
             dumps(output, indent=2, default=_json_value, allow_nan=False) + "\n"
         )
@@ -85,6 +98,95 @@ def main(argv: list[str] | None = None) -> int:
         sys.stderr.write(f"benchmark execution failed: {type(exc).__name__}\n")
         return 2
     return int(failed)
+
+
+def _execute_comparison(args: Namespace) -> dict[str, object]:
+    depth = args.candidate_top_k
+    if depth < TOP_K or args.rrf_k < 1 or args.threads < 1:
+        raise PreflightError("invalid comparison depth, RRF constant or thread count")
+    if args.semantic_top_k != depth or args.lexical_top_k != depth:
+        raise PreflightError(
+            "comparison arms require equal lexical, semantic and output depths"
+        )
+    if len(set(args.arms)) != len(args.arms):
+        raise PreflightError("comparison arms must be distinct")
+    paths = {"primary": args.dataset}
+    if args.provisional_dataset is not None:
+        paths["ai_provisional"] = args.provisional_dataset
+    pins = {group: file_sha256(path) for group, path in paths.items()}
+    datasets = {
+        group: load_benchmark_dataset(path, args.corpus)
+        for group, path in paths.items()
+    }
+    corpus = datasets["primary"].corpus
+    queries = [query for dataset in datasets.values() for query in dataset.queries]
+    if len({query.query_id for query in queries}) != len(queries) or any(
+        dataset.corpus != corpus for dataset in datasets.values()
+    ):
+        raise PreflightError("comparison groups need distinct queries and one corpus")
+    if any(
+        not any(q.judgment_status == JudgmentStatus.JUDGED for q in dataset.queries)
+        for dataset in datasets.values()
+    ):
+        raise PreflightError("each comparison group must contain judged queries")
+    runtime = _runtime_metadata()
+    embedder = None
+    tree = None
+    with open_benchmark_store(
+        args.database, expected_sha256=args.database_sha256
+    ) as sessions:
+        dimensions = verify_corpus_rows(sessions, corpus)
+        if set(args.arms) != {RetrievalArm.BM25}:
+            tree = verify_model_snapshot(
+                corpus.embedding_model, args.embedding_dir, args.embedding_tree_sha256
+            )
+            embedder, threads = create_cpu_embedding_provider(
+                corpus.embedding_model, args.embedding_dir, threads=args.threads
+            )
+            runtime.update(threads)
+            probe = "Synthetic model readiness check for the offline comparison."
+            if any(query.question == probe for query in queries):
+                raise PreflightError("warm-up text overlaps an evaluation question")
+            if len(embedder.embed_query(probe).values) != dimensions:
+                raise PreflightError(
+                    "query vector dimension differs from the frozen store"
+                )
+        repository = SqlAlchemyRetrievalRepository(
+            chunk_repository=SqlAlchemyChunkRepository(sessions),
+            embedding_repository=SqlAlchemyEmbeddingRepository(sessions),
+        )
+        reports = {
+            group: run_retrieval_comparison(
+                dataset,
+                tuple(args.arms),
+                repository,
+                embedder,
+                depth=depth,
+                rrf_k=args.rrf_k,
+            )
+            for group, dataset in datasets.items()
+        }
+    verify_database_snapshot(args.database, args.database_sha256)
+    if tree is not None:
+        verify_model_snapshot(corpus.embedding_model, args.embedding_dir, tree)
+    if pins != {group: file_sha256(path) for group, path in paths.items()}:
+        raise PreflightError("comparison dataset changed during execution")
+    return {
+        "schema_version": "1.0",
+        "snapshot_id": corpus.snapshot_id,
+        "corpus_manifest_sha256": corpus.manifest_sha256,
+        "database_sha256": args.database_sha256,
+        "embedding_model": asdict(corpus.embedding_model) | {"tree_sha256": tree},
+        "embedding_dimensions": dimensions,
+        "runtime": runtime,
+        "bm25": asdict(BM25Config()),
+        "reranking": False,
+        "group_dataset_sha256": pins,
+        "group_dataset_names": {
+            group: dataset.name for group, dataset in datasets.items()
+        },
+        "groups": reports,
+    }
 
 
 def _execute(args: Namespace) -> tuple[dict[str, object], bool]:

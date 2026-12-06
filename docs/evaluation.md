@@ -383,3 +383,27 @@ dependency versions, lockfile hash, and frozen database and manifest digests.
 Use a new directory on local storage. The command rejects network and URL
 output paths, preserves an existing output directory, and publishes no partial
 artifacts on failure.
+
+## Offline retrieval comparison
+
+Use the live CLI with `--run --arms bm25 vector hybrid`. Omit the reranker
+options. BM25 uses durable lexical search, vector uses durable cosine search
+over frozen vectors, and hybrid uses the existing durable reciprocal rank
+fusion with its default constant of 60. The comparison has no CrossEncoder
+stage. The existing paired reranking mode remains available without
+`--arms`. Each selected arm receives the same query and document scope.
+
+Pass the primary labels with `--dataset` and, if supplied, provisional
+labels with `--provisional-dataset`. Each dataset uses the version 1
+judgment schema and the same corpus manifest. Depth defaults to 10 for
+BM25, vector and the fused output. If changed, set all three depth options
+to the same value of at least five.
+
+Recall@5 counts retrieved chunks with grade above zero among the top five
+and divides by all relevant in-scope chunks. nDCG@5 discounts gains of
+`2**grade - 1` by `log2(rank + 1)` and divides by the ideal top-five gain.
+Means weight each scored question equally within its label group. nDCG uses
+only queries with grades. Per-arm latency spans durable retrieval and
+includes query encoding for vector and hybrid. One synthetic encoder
+warm-up runs before timing. Model initialization, preflight and metric
+computation are outside the timed interval. p50 and p95 use nearest rank.

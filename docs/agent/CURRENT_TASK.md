@@ -1,6 +1,6 @@
 # LF-EVAL-001 · Paired retrieval benchmark
 
-**Status** — Milestone 4A is implemented and validated on `feat/lf-eval-001-pilot-corpus`, based on Milestone 3 commit `d15da55c0c4361a5540e98ae648a51bb7527efad`. Awaiting review before commit. The five Acme PDFs are approved for the pilot only.
+**Status** — The pilot corpus preparation is committed on `feat/lf-eval-001-pilot-corpus`. The retrieval comparison adds opt-in BM25, vector, and hybrid arms. The five Acme PDFs are approved for the pilot only.
 
 Compare hybrid BM25 + vector + RRF with the existing CrossEncoder disabled and enabled. Measure the effect of changing the ranking of the same candidates at a final cutoff of five.
 
@@ -30,11 +30,11 @@ Compare hybrid BM25 + vector + RRF with the existing CrossEncoder disabled and e
 
 ## Remaining implementation boundary
 
-A pilot run needs independent judgments, a verified standalone encoder and reranker, a pinned SQLite store, and sufficient CPU memory headroom. The default encoder was missing from the cache locations checked during the audit. The cached CrossEncoder still needs a verified standalone export. Model downloads, real inference, measured runs, and a final 50-query corpus remain outside Milestone 4A approval.
+A paired reranking study and a final 50-query corpus remain separate work. The Acme retrieval comparison uses one human-labeled query and seven queries with provisional AI labels. Those provisional judgments have no independent human review.
 
 ## Open inputs and resource limits
 
-- **Unverified** — Independent judgments, real model loading, vector provenance, and resource use. The pilot artifacts contain source and chunk metadata and declared model revisions. Production of a real pilot store and a measured benchmark remain pending.
+- **Verified local inputs** — Pinned offline CPU models passed a synthetic smoke test, and the read-only SQLite store holds 52 verified 384-dimensional vectors. The pilot label groups and run outputs are local artifacts.
 - **Known cost** — Durable retrieval reloads the eligible data and rebuilds indexes per query. The audit established no minimum RAM requirement. If a constrained laptop cannot complete the pilot reliably, run both arms on the same pinned Linux CPU runtime with an isolated PostgreSQL instance. Record resources and scope latency claims to that runtime.
 
-**Next action** — Review the Milestone 4A source pins, inventory, and manifest before authorizing a commit.
+**Next action** — Review the retrieval comparison and its provenance.

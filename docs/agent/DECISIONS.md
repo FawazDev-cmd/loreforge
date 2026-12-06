@@ -11,6 +11,7 @@
 | Milestone 2 uses one shared fused pool per judged query. Quality means use completed pairs, and latency summaries report successful sample counts for each stage or arm. Both arm totals include the same shared retrieval duration. | [`live_runner.py`](../../src/loreforge/evaluation/live_runner.py) and [runner timing](../evaluation.md#offline-paired-runner) |
 | Milestone 3's opt-in local profile uses a pinned read-only SQLite backup and offline CPU models. It exercises LoreForge's durable retrieval algorithms and labels timing as SQLite runtime data. | [`live_cli.py`](../../src/loreforge/evaluation/live_cli.py) and [local profile](../evaluation.md#local-real-pipeline-profile) |
 | Milestone 4A uses the five approved Acme PDF byte hashes for the pilot only. Inventory generation uses stable document UUIDs and runs separately from the explicit local encoder build. | [`pilot_corpus.py`](../../src/loreforge/evaluation/pilot_corpus.py) and [pilot preparation](../evaluation.md#acme-pilot-corpus-preparation) |
+| The Acme pilot compares BM25, vector, and hybrid retrieval using one frozen store and identical eligible scopes. Reranking remains in the existing paired mode. Human and provisional AI labels have separate results. | [Offline retrieval comparison](../evaluation.md#offline-retrieval-comparison) |
 
 ## LF-EVAL-001 decisions proposed for review
 

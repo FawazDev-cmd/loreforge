@@ -1,5 +1,9 @@
 # Agent context change log
 
+## LF-EVAL-001 retrieval comparison
+
+- Added opt-in BM25, vector, and hybrid arms to the live evaluation CLI and covered arm selection, scope, and agreement with the existing hybrid candidate order using the offline SQLite fixture. All 116 focused and regression tests passed.
+
 This log records verified changes to agent context and active work. Git history records repository changes in full.
 
 ## 2026-12-06
