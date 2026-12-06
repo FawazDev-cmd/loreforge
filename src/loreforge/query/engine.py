@@ -39,7 +39,10 @@ from loreforge.reranking import (
     RerankedSearchResult,
     RerankerProvider,
 )
-from loreforge.reranking.pipeline import (rerank_hybrid_results, passthrough_rerank_hybrid_results)
+from loreforge.reranking.pipeline import (
+    passthrough_rerank_hybrid_results,
+    rerank_hybrid_results,
+)
 from loreforge.retrieval import (
     HybridSearchResult,
     LexicalSearchRequest,
@@ -671,7 +674,9 @@ def _default_reranking_stage(
     top_k: int,
 ) -> RerankedSearchResponse:
     if provider is None:
-        return passthrough_rerank_hybrid_results(question=question, candidates=candidates, top_k=top_k)
+        return passthrough_rerank_hybrid_results(
+            question=question, candidates=candidates, top_k=top_k
+        )
     return rerank_hybrid_results(
         question=question,
         candidates=candidates,

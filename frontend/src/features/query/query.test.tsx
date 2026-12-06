@@ -1,5 +1,5 @@
 import { QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -119,8 +119,9 @@ describe("AskMe query experience", () => {
     expect(await screen.findByRole("heading", { name: "Grounded answer" })).toBeInTheDocument();
     expect(screen.getByText("Collection-wide answer")).toBeInTheDocument();
     expect(screen.getByText("Refund requests must be submitted within 14 days [S1].")).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "S1" })).toBeInTheDocument();
-    expect(screen.getAllByText("refund-policy.pdf").length).toBeGreaterThanOrEqual(2);
+    const citations = within(screen.getByRole("region", { name: "Citations" }));
+    expect(citations.getByRole("heading", { name: "S1" })).toBeInTheDocument();
+    expect(citations.getByText("refund-policy.pdf")).toBeInTheDocument();
 
     const askCall = fetchImpl.mock.calls.find((call) => call[1]?.method === "POST");
     expect(askCall?.[0]).toBe("http://127.0.0.1:8000/ask");
@@ -128,17 +129,17 @@ describe("AskMe query experience", () => {
     expect(new Headers(askCall?.[1]?.headers).get("Authorization")).toBe("Bearer safe-test-key");
   });
 
-  it("expands citation evidence metadata truthfully", async () => {
+  it("renders page and chunk metadata in the citation", async () => {
     renderChat(fetchSuccessfulAsk());
 
     await screen.findByText("Collection-wide retrieval");
     await userEvent.type(screen.getByLabelText("Question"), "What is the refund policy?");
     await userEvent.click(screen.getByRole("button", { name: "AskMe" }));
-    await userEvent.click(await screen.findByRole("button", { name: "Show evidence" }));
-
-    expect(screen.getByText("Evidence excerpts are not yet returned by the backend.")).toBeInTheDocument();
-    expect(screen.getByText("Chunk ID")).toBeInTheDocument();
-    expect(screen.getByText("00000000-0000-0000-0000-000000000101")).toBeInTheDocument();
+    const citations = within(await screen.findByRole("region", { name: "Citations" }));
+    expect(citations.getByText("Page")).toBeInTheDocument();
+    expect(citations.getByText("2")).toBeInTheDocument();
+    expect(citations.getByText("Chunk ID")).toBeInTheDocument();
+    expect(citations.getByText("00000000-0000-0000-0000-000000000101")).toBeInTheDocument();
   });
 
   it("shows validation when the question is blank", async () => {

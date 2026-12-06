@@ -37,10 +37,12 @@ describe("engineering operations panel", () => {
 
     expect(screen.getByRole("link", { name: "LoreForge Engineering" })).toHaveAttribute("href", "/admin");
     expect(screen.getByRole("heading", { level: 1, name: "Engineering Operations" })).toBeInTheDocument();
-    const engineeringNavigation = screen.getByRole("navigation", { name: "Engineering navigation" });
-    expect(within(engineeringNavigation).getByRole("link", { name: "System" })).toHaveAttribute("href", "/admin/system");
-    expect(within(engineeringNavigation).getByRole("link", { name: "Metrics" })).toHaveAttribute("href", "/admin/metrics");
-    expect(within(engineeringNavigation).getByRole("link", { name: "Evaluation" })).toHaveAttribute("href", "/admin/evaluation");
+    for (const navigation of screen.getAllByRole("navigation", { name: "Engineering navigation" })) {
+      const links = within(navigation);
+      expect(links.getByRole("link", { name: "System" })).toHaveAttribute("href", "/admin/system");
+      expect(links.getByRole("link", { name: "Metrics" })).toHaveAttribute("href", "/admin/metrics");
+      expect(links.getByRole("link", { name: "Evaluation" })).toHaveAttribute("href", "/admin/evaluation");
+    }
     expect(screen.queryByText("Users")).not.toBeInTheDocument();
     expect(screen.queryByText("Billing")).not.toBeInTheDocument();
     expect(screen.queryByText("Roles")).not.toBeInTheDocument();
@@ -51,14 +53,13 @@ describe("engineering operations panel", () => {
 
     expect(await screen.findByText("Service loreforge reports healthy.")).toBeInTheDocument();
     expect(screen.getByText("Application startup and warm-up completed successfully.")).toBeInTheDocument();
-    expect(screen.getByText("Application version")).toBeInTheDocument();
-    expect(screen.getAllByText("Not available").length).toBeGreaterThanOrEqual(3);
-    expect(screen.getByText("Version is not exposed by the backend API.")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "API health" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Readiness" })).toBeInTheDocument();
     expect(screen.queryByText("Unknown")).not.toBeInTheDocument();
     expect(screen.queryByText("undefined")).not.toBeInTheDocument();
   });
 
-  it("renders unavailable backend fields safely", async () => {
+  it("renders a warning when the backend reports it is not ready", async () => {
     const fetchImpl = vi.fn<typeof fetch>().mockImplementation(async (url) => {
       const path = new URL(String(url)).pathname;
       if (path === "/health") {
@@ -73,8 +74,8 @@ describe("engineering operations panel", () => {
     renderRoute("/admin/system", fetchImpl);
 
     expect(await screen.findByText("Service loreforge reports healthy.")).toBeInTheDocument();
-    expect(screen.getByText("Readiness")).toBeInTheDocument();
-    expect(screen.getAllByText("Not available").length).toBeGreaterThanOrEqual(3);
+    expect(screen.getByRole("heading", { name: "Readiness" })).toBeInTheDocument();
+    expect(screen.getByText("Warning")).toBeInTheDocument();
     expect(screen.getByText("Application startup or warm-up has not completed.")).toBeInTheDocument();
     expect(screen.queryByText("Unknown")).not.toBeInTheDocument();
     expect(screen.queryByText("undefined")).not.toBeInTheDocument();
@@ -104,10 +105,10 @@ describe("engineering operations panel", () => {
     renderRoute("/admin/metrics");
 
     expect(await screen.findByText("Metrics snapshot loaded.")).toBeInTheDocument();
-    expect(screen.getByText("1 counter series exposed.")).toBeInTheDocument();
-    expect(screen.getByText("1 duration series exposed.")).toBeInTheDocument();
     expect(screen.getByText("http_request_total")).toBeInTheDocument();
+    expect(screen.getByText("4")).toBeInTheDocument();
     expect(screen.getByText("http_request_duration_ms")).toBeInTheDocument();
+    expect(screen.getByText("4 observations")).toBeInTheDocument();
     expect(screen.getByText("Query trace count: 2")).toBeInTheDocument();
   });
 
@@ -125,12 +126,12 @@ describe("engineering operations panel", () => {
     expect(await screen.findByRole("heading", { name: "Metrics unavailable" })).toBeInTheDocument();
   });
 
-  it("renders the honest offline evaluation placeholder", () => {
+  it("renders the offline evaluation fixture summary", () => {
     renderRoute("/admin/evaluation");
 
     expect(screen.getByRole("heading", { level: 1, name: "Evaluation" })).toBeInTheDocument();
-    expect(screen.getByText("No evaluation summary endpoint is exposed by the backend.")).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Evaluation runs offline" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "PASS" })).toBeInTheDocument();
+    expect(screen.getByText("6 deterministic fixture cases")).toBeInTheDocument();
   });
 
   it("renders reusable status card states", () => {

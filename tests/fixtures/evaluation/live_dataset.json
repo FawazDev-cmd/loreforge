@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0",
+  "name": "synthetic-library-queries",
+  "snapshot_id": "synthetic-library-v1",
+  "corpus_manifest_sha256": "08bff58ccbee64f5399b89fc5468faac7777e75a79df81b6de226a6b6947d59a",
+  "queries": [
+    {
+      "query_id": "loan-period",
+      "question": "How long can I borrow a book?",
+      "document_ids": ["00000000-0000-4000-8000-0000000000d1"],
+      "judgment_status": "judged",
+      "expected_chunk_ids": ["00000000-0000-4000-8000-0000000000c1"],
+      "relevance_grades": {
+        "00000000-0000-4000-8000-0000000000c1": 3,
+        "00000000-0000-4000-8000-0000000000c2": 0
+      }
+    },
+    {
+      "query_id": "reading-room",
+      "question": "Where is the reading room?",
+      "judgment_status": "judged",
+      "expected_chunk_ids": ["00000000-0000-4000-8000-0000000000c3"]
+    },
+    {
+      "query_id": "return-box",
+      "question": "Is there an outdoor return box?",
+      "judgment_status": "unjudged",
+      "expected_chunk_ids": []
+    },
+    {
+      "query_id": "bus-fares",
+      "question": "How much is the fare on a city bus?",
+      "judgment_status": "no_evidence",
+      "expected_chunk_ids": []
+    }
+  ]
+}
