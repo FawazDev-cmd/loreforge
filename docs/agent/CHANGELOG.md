@@ -6,6 +6,10 @@
 
 This log records verified changes to agent context and active work. Git history records repository changes in full.
 
+## 2026-12-07
+
+- Fixed the frontend tests for PR #1 from baseline `ac715eb89a6d729688189ca63b262d2e94971ee1`. Updated the responsive navigation query and stale assertions in operations, auth, documents, and query tests. With Node 22.23.5 and the locked dependencies, the 38 affected tests and all 54 frontend tests passed, along with type checking, lint, and the production build.
+
 ## 2026-12-06
 
 - Established the root agent instructions and four linked context files. The base checkout was clean at `28bea0680141555a70681577aa756a4e9bb3e963`. The `.ai/` directory is ignored and was absent from this checkout. No prior equivalent instructions surfaced in the checked working tree, available Git history, reflogs, or stashes.

@@ -123,7 +123,7 @@ describe("authentication integration", () => {
     renderAuthRoutes({ fetchImpl, initialPath: "/login" });
 
     await userEvent.type(screen.getByLabelText("Workspace label"), "Demo Operator");
-    await userEvent.type(screen.getByLabelText("API key"), "safe-test-key");
+    await userEvent.type(screen.getByLabelText("Demo access code"), "safe-test-key");
     await userEvent.click(screen.getByRole("button", { name: "Continue" }));
 
     expect(await screen.findByRole("heading", { level: 1, name: "Workspace" })).toBeInTheDocument();
@@ -143,7 +143,7 @@ describe("authentication integration", () => {
     renderAuthRoutes({ fetchImpl, initialPath: "/login" });
 
     await userEvent.type(screen.getByLabelText("Workspace label"), "Demo Operator");
-    await userEvent.type(screen.getByLabelText("API key"), "wrong-key");
+    await userEvent.type(screen.getByLabelText("Demo access code"), "wrong-key");
     await userEvent.click(screen.getByRole("button", { name: "Continue" }));
 
     expect(await screen.findByRole("heading", { name: "Authentication failed" })).toBeInTheDocument();

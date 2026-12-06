@@ -227,7 +227,7 @@ describe("documents workspace", () => {
     expect(await screen.findByText("ready.pdf")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Delete" }));
 
-    expect(await screen.findByRole("heading", { name: "Delete failed" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Delete unavailable" })).toBeInTheDocument();
     expect(screen.getByText("LoreForge could not delete the document right now.")).toBeInTheDocument();
     expect(screen.getByText("ready.pdf")).toBeInTheDocument();
   });
@@ -319,7 +319,7 @@ describe("documents workspace", () => {
     );
     await userEvent.click(screen.getByRole("button", { name: "Upload PDF" }));
 
-    expect(await screen.findByRole("heading", { name: "Upload failed" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Upload unavailable" })).toBeInTheDocument();
     expect(screen.getByText("Only valid PDF files are supported.")).toBeInTheDocument();
   });
 });

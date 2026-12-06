@@ -38,3 +38,9 @@ A paired reranking study and a final 50-query corpus remain separate work. The A
 - **Known cost** — Durable retrieval reloads the eligible data and rebuilds indexes per query. The audit established no minimum RAM requirement. If a constrained laptop cannot complete the pilot reliably, run both arms on the same pinned Linux CPU runtime with an isolated PostgreSQL instance. Record resources and scope latency claims to that runtime.
 
 **Next action** — Review the retrieval comparison and its provenance.
+
+## PR #1 frontend CI
+
+Reproduced five operations failures and six more frontend failures from stale assertions. The tests now cover both responsive navigation landmarks and the current operations, sign-in, document error, and citation UI.
+
+Validated with Node 22.23.5 and the frontend lockfile. `npm ci`, the 38 affected tests, `npm run typecheck`, `npm test` (54 tests), `npm run lint`, and `npm run build` passed locally.
