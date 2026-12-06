@@ -71,6 +71,7 @@ def rerank_hybrid_results(
         ),
     )
 
+
 def passthrough_rerank_hybrid_results(
     *,
     question: str,
