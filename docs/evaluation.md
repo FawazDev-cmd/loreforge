@@ -166,3 +166,56 @@ secret-like values.
   database or provider stack.
 - Reports are generated locally and are not persisted beyond the requested output
   file.
+
+## Live retrieval benchmark inputs
+
+LF-EVAL-001 Milestone 1 validates two UTF-8 JSON inputs locally through
+`loreforge.evaluation.live_dataset.load_benchmark_dataset(dataset_path, corpus_path)`.
+Both files use `schema_version` `"1.0"`. The
+[synthetic corpus manifest](../tests/fixtures/evaluation/live_corpus_manifest.json)
+and [synthetic query dataset](../tests/fixtures/evaluation/live_dataset.json) are
+schema examples with dummy model revisions and hashes.
+
+The corpus manifest identifies the exact eligible snapshot by `snapshot_id`.
+It records `chunking` (`chunk_size` and `chunk_overlap`), `embedding_model`
+and `reranker_model` (`model_name`, immutable `revision`, and `batch_size`),
+and `documents` with stable `document_id` UUIDs, source SHA-256 digests, and
+each chunk UUID and its text SHA-256 digest. Use a 40-character lowercase commit
+hash or a 64-character lowercase artifact SHA-256 digest for each model revision.
+Hash the original source bytes and the exact normalized chunk text encoded as
+UTF-8. The loader validates digest syntax and manifest linkage. Verification of
+the source bytes, stored chunks, embeddings, and model artifacts will happen when
+the corpus is prepared for a live run.
+
+The query dataset has a `name`, the same `snapshot_id`, the
+`corpus_manifest_sha256`, and a `queries` array. Obtain the manifest digest from
+`load_corpus_manifest(corpus_path).manifest_sha256`. It hashes the JSON serialized
+with sorted object keys, ASCII escaping, and compact `,` and `:` separators.
+Whitespace and object key order can change without invalidating the digest.
+Array order and content contribute to the digest.
+
+Each query has a stable `query_id`, a `question`, a `judgment_status`, and an
+explicit `expected_chunk_ids` array. Optional `document_ids` restrict the eligible
+documents. Omitting that array or leaving it empty restricts retrieval to all
+document IDs declared in the snapshot. Version 1 supports document scope only.
+Prepare an approved, pre-scoped corpus for owner-specific evaluation and run it
+against an isolated benchmark store. The manifest carries no ownership metadata,
+so production ownership checks are outside this input contract.
+
+| Judgment status | Required evidence |
+| --- | --- |
+| `judged` | One or more relevant chunk UUIDs in scope. Optional `relevance_grades` map chunk UUIDs to integers from 0 to 3, with positive grades covering exactly the expected chunks. Zero can mark an explicitly judged irrelevant chunk in scope. |
+| `unjudged` | Empty expected IDs and no grades. Review is pending and the query is ineligible for quality metrics. |
+| `no_evidence` | Empty expected IDs and no grades. Reviewers verified the absence of relevant evidence in scope. Report separately from answerable-query metrics. |
+
+For the real benchmark, supply both input files from an approved data location.
+Freeze the corpus, chunk it reproducibly, retain its source bytes and stable IDs,
+and give labelers access to the exact eligible chunk inventory. Select about 50
+representative answerable questions before inspecting model rankings, covering
+exact wording, paraphrases, mixed queries, and multi-document or document-scoped
+questions. Keep pilot questions separate. Have two reviewers label independently
+while blinded to both benchmark arms, adjudicate disagreements, and freeze the
+judgments, rubric, and provenance with the corpus manifest. A `no_evidence` status
+records the outcome of that review. Input validation checks its consistency with
+the labels supplied. Retain private texts and annotation records in the approved
+data location.

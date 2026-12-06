@@ -154,7 +154,7 @@ def _case_from_dict(payload: object) -> EvaluationDatasetCase:
             data.get("expected_citation_ids", []),
             "expected_citation_ids",
         ),
-        relevance_grades=_grades(data.get("relevance_grades", {})),
+        relevance_grades=parse_relevance_grades(data.get("relevance_grades", {})),
         required_facts=_strings(data.get("required_facts", []), "required_facts"),
         forbidden_claims=_strings(data.get("forbidden_claims", []), "forbidden_claims"),
         expect_no_evidence=_bool(
@@ -222,7 +222,10 @@ def _uuids(value: object, name: str) -> tuple[UUID, ...]:
     return tuple(UUID(item) for item in _strings(value, name))
 
 
-def _grades(value: object) -> dict[UUID, int]:
+def parse_relevance_grades(
+    value: object, *, require_unique_ids: bool = False
+) -> dict[UUID, int]:
+    """Parse UUID-keyed integer grades on the evaluation scale of 0 to 3."""
     if type(value) is not dict:
         msg = "relevance_grades must be an object"
         raise ValueError(msg)
@@ -235,7 +238,11 @@ def _grades(value: object) -> dict[UUID, int]:
         if type(grade_object) is not int or not 0 <= grade <= 3:
             msg = "relevance grades must be integers from 0 to 3"
             raise ValueError(msg)
-        grades[UUID(key)] = grade
+        chunk_id = UUID(key)
+        if require_unique_ids and chunk_id in grades:
+            msg = "relevance grade chunk IDs must be unique"
+            raise ValueError(msg)
+        grades[chunk_id] = grade
     return grades
 
 

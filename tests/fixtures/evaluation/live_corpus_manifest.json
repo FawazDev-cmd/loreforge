@@ -1,0 +1,41 @@
+{
+  "schema_version": "1.0",
+  "snapshot_id": "synthetic-library-v1",
+  "chunking": {"chunk_size": 1000, "chunk_overlap": 150},
+  "embedding_model": {
+    "model_name": "synthetic/embedding-model",
+    "revision": "1111111111111111111111111111111111111111",
+    "batch_size": 32
+  },
+  "reranker_model": {
+    "model_name": "synthetic/reranker-model",
+    "revision": "2222222222222222222222222222222222222222",
+    "batch_size": 32
+  },
+  "documents": [
+    {
+      "document_id": "00000000-0000-4000-8000-0000000000d1",
+      "source_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "chunks": [
+        {
+          "chunk_id": "00000000-0000-4000-8000-0000000000c1",
+          "text_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        },
+        {
+          "chunk_id": "00000000-0000-4000-8000-0000000000c2",
+          "text_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+        }
+      ]
+    },
+    {
+      "document_id": "00000000-0000-4000-8000-0000000000d2",
+      "source_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "chunks": [
+        {
+          "chunk_id": "00000000-0000-4000-8000-0000000000c3",
+          "text_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+        }
+      ]
+    }
+  ]
+}
