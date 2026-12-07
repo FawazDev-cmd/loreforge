@@ -1,10 +1,23 @@
 # LoreForge
 
-Production-minded enterprise RAG system with hybrid retrieval, document ownership controls, and citation enforcement.
+LoreForge is a retrieval-augmented generation (RAG) application for asking questions over indexed PDFs. Its FastAPI backend and React workspace support the full flow from ingestion to source-cited answers through AskMe.
 
-LoreForge is a portfolio-grade backend and frontend project for a grounded question-answering assistant named AskMe. It demonstrates how an enterprise RAG workflow can be made inspectable: documents are parsed and chunked deterministically, retrieval combines semantic and lexical signals, answers are generated through provider abstractions, and citations are validated before a response is returned.
+- **Retrieval and grounding.** BM25 keyword search and vector search are combined with Reciprocal Rank Fusion (RRF). An optional local CrossEncoder reranks the candidates, and the query engine validates citations against retrieved evidence before returning an answer. [Query engine](src/loreforge/query/engine.py)
+- **Application engineering.** PostgreSQL stores the document catalog, chunks, and embeddings. API-key authentication scopes document access to the owner. The repository includes Docker packaging and backend and frontend CI. [Architecture](docs/architecture.md) · [CI workflow](.github/workflows/ci.yml)
 
-The project is local-first and deterministic by default. Providers, authentication, and PostgreSQL are configurable, but disabled unless explicitly enabled.
+[Evaluation and reproducibility](#evaluation) · [Video and live demo](#demo) · [Quick start](#quick-start)
+
+## Evaluation
+
+| Mode | What it measures |
+| --- | --- |
+| **BM25 vs. vector vs. hybrid** | Compares retrieval on the same frozen corpus and document scope, with reranking disabled. Reports Recall@5, nDCG@5 for graded queries, and per-arm p50/p95 retrieval latency. [Method](docs/evaluation.md#offline-retrieval-comparison) · [Implementation](src/loreforge/evaluation/live_comparison.py) |
+| **Paired CrossEncoder evaluation** | Retrieves one RRF candidate pool per judged query, then compares its original order with CrossEncoder reranking. Reports Recall@5, MRR@5, nDCG@5 for graded queries, and p50/p95 for retrieval, reranking, and per-arm totals. [Method](docs/evaluation.md#offline-paired-runner) · [Implementation](src/loreforge/evaluation/live_runner.py) |
+| **Deterministic regression tests** | Score stored observations for retrieval, citations, required facts, and abstention. Pytest checks that the golden fixture passes and the degraded fixture fails the versioned thresholds. [Fixture commands](docs/evaluation.md#local-commands) · [Fixtures and thresholds](tests/fixtures/evaluation/) |
+
+**Reproducibility.** The offline CLI checks a frozen SQLite snapshot and pinned local model artifacts, then records their digests, runtime versions, and retrieval settings. The checked-in Acme pilot inputs cover five PDFs and 52 chunks. [Local profile](docs/evaluation.md#local-real-pipeline-profile) · [CLI](src/loreforge/evaluation/live_cli.py) · [Corpus manifest](demo-data/lf-eval-001-pilot/corpus.json) · [Inventory](demo-data/lf-eval-001-pilot/inventory.json)
+
+**Evidence limits.** The Acme retrieval pilot used one human-labeled query and seven provisional AI-labeled queries. The AI labels have no independent human review. The repository publishes the corpus inputs, while pilot labels and run reports are local artifacts. Offline timings describe warmed SQLite/CPU retrieval and reranking. Production PostgreSQL and end-to-end answer latency are outside that measurement. [Pilot evidence](docs/evaluation.md#acme-pilot-evidence)
 
 ## Demo
 
@@ -111,7 +124,7 @@ src/loreforge/
   database/         SQLAlchemy models, repositories, database runtime
   documents/        upload validation, parsing, normalization, chunking, ingestion
   embeddings/       embedding models and provider adapters
-  evaluation/       deterministic quality evaluation
+  evaluation/       fixture regression and offline retrieval benchmarks
   generation/       evidence, prompts, providers, citations, validation
   indexing/         ingestion-to-index orchestration
   observability/    request IDs, traces, metrics, runtime observations
@@ -210,12 +223,6 @@ Secrets are supplied through environment variables and are not required for the 
 
 ## Testing And Quality Gates
 
-Current verified backend result:
-
-```text
-1431 passed, 2 skipped
-```
-
 Backend checks:
 
 ```powershell
@@ -236,7 +243,7 @@ npm run lint
 npm run build
 ```
 
-CI exists at `.github/workflows/ci.yml` and runs deterministic backend and frontend checks without live provider calls.
+GitHub Actions runs the backend and frontend checks without live provider calls. [CI workflow](.github/workflows/ci.yml)
 
 ## Docker Status
 
@@ -273,7 +280,7 @@ Verification status:
 - Authenticated `/ask` requests are scoped to the requesting owner; demo identities can be configured as read/query-only with an in-process `/ask` rate limit.
 - `/ready` is lifecycle-state only; it does not prove PostgreSQL, Gemini, OpenRouter, or model-cache reachability.
 - Metrics are in-process and reset on restart.
-- Evaluation is deterministic fixture mode, not live production quality evaluation.
+- Evaluation covers stored regression fixtures and offline retrieval benchmarks. [Evidence limits](#evaluation)
 - OAuth/OIDC, roles, RBAC, general-purpose/distributed rate limiting, object storage, Kubernetes, horizontal scaling, and distributed tracing are not implemented.
 - Live provider behavior depends on configured API keys, provider availability, model limits, and local model cache state.
 
@@ -298,12 +305,12 @@ Long term:
 
 ## Engineering Highlights
 
-- Demonstrates end-to-end enterprise RAG architecture rather than a single prompt demo.
+- Demonstrates a RAG workflow from PDF ingestion through citation validation.
 - Uses hybrid retrieval: semantic search plus BM25, fused with Reciprocal Rank Fusion.
-- Adds CrossEncoder reranking before evidence is sent to generation.
+- Supports optional CrossEncoder reranking before evidence is sent to generation.
 - Enforces citations before returning answers to users.
 - Preserves Clean Architecture with provider and repository abstractions.
 - Includes API-key authentication, owner-scoped document operations, PostgreSQL persistence, readiness, retries, metrics, CI, and Docker packaging.
-- Keeps default development deterministic, offline, and zero-cost.
+- Supports deterministic development and testing with live providers disabled by default.
 
 For deeper context, see [docs/demo-guide.md](docs/demo-guide.md) and [docs/final-engineering-audit.md](docs/final-engineering-audit.md).

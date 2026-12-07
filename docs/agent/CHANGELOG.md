@@ -8,6 +8,8 @@ This log records verified changes to agent context and active work. Git history 
 
 ## 2026-12-07
 
+- Documented the existing evaluation modes for LF-EVAL-002 from merged main revision `deb2132ffd29535e73d037f52a86d188bf3f11f2`. Verified 62 internal Markdown links, both public demo links, the pilot manifest digest and five pinned source blobs, and all nine fixture-runner tests. The LF-EVAL-001 benchmark was outside this validation.
+
 - Fixed the frontend tests for PR #1 from baseline `ac715eb89a6d729688189ca63b262d2e94971ee1`. Updated the responsive navigation query and stale assertions in operations, auth, documents, and query tests. With Node 22.23.5 and the locked dependencies, the 38 affected tests and all 54 frontend tests passed, along with type checking, lint, and the production build.
 
 ## 2026-12-06

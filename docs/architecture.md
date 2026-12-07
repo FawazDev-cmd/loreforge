@@ -79,9 +79,9 @@ flowchart LR
   G --> H[Human report]
 ```
 
-The current evaluator is deterministic fixture mode. It is suitable for CI and
-portfolio review because it avoids live providers, live databases, network
-access, and nondeterministic model judging.
+This diagram shows the deterministic fixture evaluator used in regression
+tests. The [evaluation guide](evaluation.md) also describes the offline
+retrieval comparison and paired CrossEncoder runner.
 
 ## Observability Flow
 

@@ -1,6 +1,6 @@
 # LF-EVAL-001 · Paired retrieval benchmark
 
-**Status** — The pilot corpus preparation is committed on `feat/lf-eval-001-pilot-corpus`. The retrieval comparison adds opt-in BM25, vector, and hybrid arms. The five Acme PDFs are approved for the pilot only.
+**Status** — LF-EVAL-001 merged into `main` in PR #1. It includes Acme pilot corpus preparation, opt-in BM25, vector, and hybrid comparison, and the paired reranking harness. The five Acme PDFs are approved for the pilot only.
 
 Compare hybrid BM25 + vector + RRF with the existing CrossEncoder disabled and enabled. Measure the effect of changing the ranking of the same candidates at a final cutoff of five.
 
@@ -37,7 +37,9 @@ A paired reranking study and a final 50-query corpus remain separate work. The A
 - **Verified local inputs** — Pinned offline CPU models passed a synthetic smoke test, and the read-only SQLite store holds 52 verified 384-dimensional vectors. The pilot label groups and run outputs are local artifacts.
 - **Known cost** — Durable retrieval reloads the eligible data and rebuilds indexes per query. The audit established no minimum RAM requirement. If a constrained laptop cannot complete the pilot reliably, run both arms on the same pinned Linux CPU runtime with an isolated PostgreSQL instance. Record resources and scope latency claims to that runtime.
 
-**Next action** — Review the retrieval comparison and its provenance.
+## LF-EVAL-002 · Portfolio documentation
+
+The README links to the [evaluation guide](../evaluation.md), implementation, and checked-in corpus inputs. The guide records the limits of the pilot labels and artifact availability. A separate paired reranking study and a larger human-reviewed corpus remain outside this documentation milestone.
 
 ## PR #1 frontend CI
 
