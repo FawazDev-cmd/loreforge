@@ -48,6 +48,8 @@ verified the local archive and reproduced all 24 query–arm rankings and
 quality values from a clean detached checkout. The archive retains the
 original label groups and provenance. Sharing the corpus and derived data
 requires separate approval. The replay is ready for review.
+PR #3 review fixes load the replay script by file path in tests and write
+the output only after the replay matches the archive.
 
 ## PR #1 frontend CI
 

@@ -465,9 +465,16 @@ git worktree add --detach $checkout 6493b7a311034219a002e8c01c662bd2896275c3
 .\.venv\Scripts\python.exe -B scripts/replay_acme_pilot.py --checkout $checkout --artifacts $artifacts --output $output
 ```
 
-The script verifies the clean source tree and inputs before running the existing
-offline CLI with one CPU thread. It saves a new JSON report and compares all 24
-ranked outputs, quality metrics, settings, and input pins against the archive.
+The script requires a clean worktree, the same `HEAD:src` Git tree as the
+reference checkout, and matching hashes for the individually pinned files,
+including the lockfile and corpus inputs. The reference commit names a known
+checkout. Other commits with the same source tree and pinned inputs are
+accepted, and the report records the commit actually used.
+
+The existing offline CLI runs with one CPU thread. The script compares all 24
+ranked outputs, quality metrics, settings, and input pins against the archive
+before writing the new report. A failed replay or comparison leaves the
+requested output path untouched.
 Elapsed times and runtime metadata are retained in the new report and excluded
 from equality. The historical report recorded a dirty checkout at `6e168bb`.
 Its two comparison source hashes match the committed source used for replay.

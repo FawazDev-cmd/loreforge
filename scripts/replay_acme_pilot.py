@@ -28,6 +28,7 @@ def git(checkout: Path, *args: str) -> bytes:
 
 
 def verify_checkout(checkout: Path, manifest: dict) -> None:
+    """Require the same source tree and pinned inputs on a clean checkout."""
     if (
         Path(
             os.fsdecode(git(checkout, "rev-parse", "--show-toplevel").strip())
@@ -167,17 +168,18 @@ def main() -> int:
             "hybrid",
             "--run",
         ]
-        with output.open("xb") as stream:
-            subprocess.run(command, cwd=checkout, env=env, stdout=stream, check=True)
-        replay = json.loads(output.read_bytes())
+        result = subprocess.run(
+            command, cwd=checkout, env=env, stdout=subprocess.PIPE, check=True
+        )
+        replay = json.loads(result.stdout)
         if replay["runtime"]["git_dirty"] or replay["runtime"]["git_commit"] != (
             git(checkout, "rev-parse", "HEAD").decode().strip()
         ):
             raise ValueError("CLI did not report the verified clean checkout")
         if reproducible_fields(replay) != reproducible_fields(archived):
-            raise ValueError(
-                f"replay differs from archived rankings or metrics: {output}"
-            )
+            raise ValueError("replay differs from archived rankings or metrics")
+        with output.open("xb") as stream:
+            stream.write(result.stdout)
     except (OSError, ValueError, subprocess.CalledProcessError) as exc:
         print(f"Pilot replay failed: {exc}", file=sys.stderr)
         return 1

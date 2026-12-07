@@ -8,6 +8,8 @@ This log records verified changes to agent context and active work. Git history 
 
 ## 2026-12-07
 
+- Addressed PR #3 review by fixing replay test collection under the pytest entry point, delaying output until validation succeeds, and documenting the clean source-tree and pinned-input checks. All seven focused replay tests passed.
+
 - Added the Acme pilot replay manifest, verifier, and focused tests for LF-EVAL-004 Phase 2A. Replayed from clean revision `6493b7a311034219a002e8c01c662bd2896275c3` and matched all 24 rankings and quality metrics. The 86 focused tests passed. Historical artifacts were preserved.
 
 - Recorded the project owner's confirmation that they personally verified and approved the seven initially AI-assisted judgments. The pilot now documents eight human-reviewed queries and retains the original reporting groups.
