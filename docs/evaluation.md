@@ -431,3 +431,74 @@ and run reports are local artifacts. The committed
 The Acme comparison has no reranking stage, so evidence about CrossEncoder
 effects requires a separate paired study. Latency from this profile describes
 the warmed SQLite CPU runtime, with generation outside the timed stages.
+
+### Replay the archived comparison
+
+The [v1 replay manifest](../demo-data/lf-eval-001-pilot/replay-v1.json) pins the
+checkout source tree, raw Git blobs, archived results and datasets, read-only
+SQLite snapshot, and standalone encoder. Git blob hashes use repository bytes.
+An exact CRLF checkout conversion is accepted. The canonical corpus digest is
+separate from the raw JSON file hash.
+
+Use Python 3.13 and the locked project environment. For a like-for-like replay,
+match the recorded package versions and CPU build of PyTorch in the manifest.
+Obtain the following files through an approved channel and place them under a
+local artifact root using their manifest paths:
+
+- `benchmark-results-v1/` contains both original label datasets, the source AI
+  CSV, the original report and results, and the original provenance.
+- `sqlite-store/` contains the original standalone database and its preparation
+  provenance. Rebuilding a store can produce a different file hash.
+- `provenance/artifact-verification.json` records how the local models were
+  verified. The comparison needs only the ten pinned files under `encoder/`.
+  Obtain the encoder from its [pinned upstream revision](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2/tree/1110a243fdf4706b3f48f1d95db1a4f5529b4d41)
+  or an approved local cache, preserving the listed relative paths.
+
+From a checkout with this replay script, use an unused worktree and output path.
+Set `$artifacts` to the approved local artifact root.
+
+```powershell
+$checkout = Join-Path ([IO.Path]::GetTempPath()) 'loreforge-lf-eval-004-replay-6493b7a'
+$output = Join-Path ([IO.Path]::GetTempPath()) 'LF-EVAL-004-replay-v1.json'
+git worktree add --detach $checkout 6493b7a311034219a002e8c01c662bd2896275c3
+.\.venv\Scripts\python.exe -B scripts/replay_acme_pilot.py --checkout $checkout --artifacts $artifacts --verify-only
+.\.venv\Scripts\python.exe -B scripts/replay_acme_pilot.py --checkout $checkout --artifacts $artifacts --output $output
+```
+
+The script requires a clean worktree, the same `HEAD:src` Git tree as the
+reference checkout, and matching hashes for the individually pinned files,
+including the lockfile and corpus inputs. The reference commit names a known
+checkout. Other commits with the same source tree and pinned inputs are
+accepted, and the report records the commit actually used.
+
+The existing offline CLI runs with one CPU thread. The script compares all 24
+ranked outputs, quality metrics, settings, and input pins against the archive
+before writing the new report. A failed replay or comparison leaves the
+requested output path untouched.
+Elapsed times and runtime metadata are retained in the new report and excluded
+from equality. The historical report recorded a dirty checkout at `6e168bb`.
+Its two comparison source hashes match the committed source used for replay.
+
+The Phase 2A replay ran the commands above with the existing project virtual
+environment on Windows AMD64, Python 3.13.13, SQLite 3.50.4, PyTorch
+2.13.0+cpu, and Sentence Transformers 5.6.0. The package versions in the
+new report matched the historical run. The merged commit
+`0ebfee7fc383f1158aa981218e820b011e1b334a` has the same Git tree and can
+be used for the detached checkout if the recorded revision is unavailable.
+The first verification stopped at
+Git's ownership check because the detached worktree and the verifier ran as
+different Windows accounts. For the retry, the PowerShell process set
+`GIT_CONFIG_COUNT=1`, `GIT_CONFIG_KEY_0=safe.directory`, and
+`GIT_CONFIG_VALUE_0=$checkout.Replace('\','/')` for that known worktree.
+Verification and replay passed. All 24 ranked outputs and quality metrics
+matched, with `git_dirty=false`. The new local report SHA-256 is
+`af4946c48eb8145ac0b9698f8d2690b3b01c5b9869bad4f449031000500cd3cd`.
+
+The manifest and instructions contain no dataset contents or model bytes. The
+encoder's upstream metadata declares Apache-2.0. Use upstream distribution
+for the model, subject to its license terms. No redistribution grant for the
+Acme PDFs or derived corpus artifacts was established in this review. The PDFs
+being tracked in Git does not establish such a grant. Treat the SQLite snapshot,
+labels, archived reports, and provenance as local until the rights holder
+approves a reviewed bundle. The raw reports and provenance can expose local
+paths or identifiers.

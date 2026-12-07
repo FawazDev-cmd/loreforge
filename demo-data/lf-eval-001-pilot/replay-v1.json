@@ -1,0 +1,82 @@
+{
+  "checkout_reference": "6493b7a311034219a002e8c01c662bd2896275c3",
+  "checkout_source_tree": "bf552e6ce87848dae963f72c16fba6dea661b7d7",
+  "corpus_manifest_sha256": "f0af4fd6ad566d326bf57b93697958f76477936952374268b6844c6af32ec9a1",
+  "encoder": {
+    "batch_size": 8,
+    "files_sha256": {
+      "1_Pooling/config.json": "4be450dde3b0273bb9787637cfbd28fe04a7ba6ab9d36ac48e92b11e350ffc23",
+      "config.json": "953f9c0d463486b10a6871cc2fd59f223b2c70184f49815e7efbcab5d8908b41",
+      "config_sentence_transformers.json": "061ca9d39661d6c6d6de5ba27f79a1cd5770ea247f8d46412a68a498dc5ac9f3",
+      "model.safetensors": "53aa51172d142c89d9012cce15ae4d6cc0ca6895895114379cacb4fab128d9db",
+      "modules.json": "84e40c8e006c9b1d6c122e02cba9b02458120b5fb0c87b746c41e0207cf642cf",
+      "sentence_bert_config.json": "fc1993fde0a95c24ec6c022539d41cf6e2f7c9721e5415d6fb6897472a9cd4b7",
+      "special_tokens_map.json": "303df45a03609e4ead04bc3dc1536d0ab19b5358db685b6f3da123d05ec200e3",
+      "tokenizer.json": "be50c3628f2bf5bb5e3a7f17b1f74611b2561a3a27eeab05e5aa30f411572037",
+      "tokenizer_config.json": "acb92769e8195aabd29b7b2137a9e6d6e25c476a4f15aa4355c233426c61576b",
+      "vocab.txt": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3"
+    },
+    "model_name": "sentence-transformers/all-MiniLM-L6-v2",
+    "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "tree_sha256": "1403fb7c0dc42e3a7c7dcb623eceb05020f0cdad555405789e88b5bb2f9c90bd",
+    "upstream_repository": "https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2/tree/1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
+  },
+  "experiment": "LF-EVAL-001 Acme retrieval pilot",
+  "git_blobs_sha256": {
+    "demo-data/Acme Technologies - Cloud Operations Runbook.pdf": "6436c2cee3f26e5644242e46cc300f6faf1fc183f04772c10c2e91bd465cfa1f",
+    "demo-data/Acme Technologies - Employee Handbook.pdf": "32b032a9a0a675ba772794e55d41e49bf0a24365e0895ed248c89d371a533a2c",
+    "demo-data/Acme Technologies - Engineering Handbook.pdf": "70b8cf160e0e651b1b2ff9cc442d4cbad4ad3cd0f2f9915e7c357764ed858f5a",
+    "demo-data/Acme Technologies - Incident Response Playbook.pdf": "2555e45606d71a327f9babe716adda20a5525f7285a7282b8d165b40d79bd53f",
+    "demo-data/Acme Technologies - Information Security Policy.pdf": "1067847d0e06929c88fff3821722e12a0fa476edfbb4d3db95a5e8b5bb99e82f",
+    "demo-data/lf-eval-001-pilot/corpus.json": "000d2fa7d9cc8159ab5a689252aa293fdcef32f3cc1808a05e579e4d76198199",
+    "demo-data/lf-eval-001-pilot/inventory.json": "61ed48e7d1bc9f7f9defb30b28b64459c50a1d58c85b0abc7109f487df5b6dbd",
+    "src/loreforge/evaluation/live_cli.py": "13646ef1dac822e163d9c8811cf1c7db0803ba436c292d84554224d6cf352cc7",
+    "src/loreforge/evaluation/live_comparison.py": "1fedc32823c2ec9024924f8d45990f499736bb1a4a6e194fdc657eb8efe40308",
+    "uv.lock": "0d2639a73033d216cbc5732f2ba38c7e8845f5c3296901991064166dc25da26f"
+  },
+  "historical_comparison_commit": "7856c511c995c36b30f43732bd47124de2d9be1d",
+  "historical_runtime": {
+    "architecture": "AMD64",
+    "device": "cpu",
+    "git_commit": "6e168bba9544237b3d92501d29fd9aad5ab84f90",
+    "git_dirty": true,
+    "local_files_only": true,
+    "lock_sha256": "15b8b119c45ac8f53d6a1097b567170b0dfc4077007560742d6635e3eb1871ce",
+    "logical_cpus": 8,
+    "mkl_threads": 1,
+    "omp_threads": 1,
+    "packages": {
+      "SQLAlchemy": "2.0.51",
+      "huggingface-hub": "1.23.0",
+      "loreforge": "0.1.0",
+      "numpy": "2.4.4",
+      "sentence-transformers": "5.6.0",
+      "tokenizers": "0.22.2",
+      "torch": "2.13.0+cpu",
+      "transformers": "5.14.1"
+    },
+    "python": "3.13.13",
+    "sqlite": "3.50.4",
+    "system": "Windows",
+    "tokenizer_parallelism": false,
+    "torch_interop_threads": 1,
+    "torch_threads": 1
+  },
+  "local_files_sha256": {
+    "benchmark-results-v1/ai-provisional-source.csv": "086672293dd4ea2595b889833387e90f6adfff2cfa727dce6e95445baa57838c",
+    "benchmark-results-v1/ai-provisional.json": "2524f0cef313b818073e3988c86ec937be4b04be5b21b70bfec29b62cf353191",
+    "benchmark-results-v1/human.json": "70eb9a66a7553b4bb7852d16fbd68bc25c7e69a535b7aa92adf682750c3d0293",
+    "benchmark-results-v1/provenance.json": "9c66c46e1c602d338b7a63f1c355274f1b28c6c922d265db071a482090b1bdaa",
+    "benchmark-results-v1/report.md": "ba0195a998c71104f0fc5f4d1f29ff2b64de6a33ffd11a20a34c5bd80ff3e475",
+    "benchmark-results-v1/results.json": "fda32f5847992c0c3a566be5be481c7441783d4b68b720790d6bda1892df2e2a",
+    "provenance/artifact-verification.json": "4b0ca13004da5f7f2f5f3edca602055e3cfec8919922f2440bda0ffcf21dd2dc",
+    "sqlite-store/benchmark.sqlite": "9f276f4737e1a70f060e8a9a5ee70f9f4944568cc000c5bbe708ef2f73294a60",
+    "sqlite-store/provenance.json": "0a04d55f34990c36686101e382001f9826aef6671239da75099430f919e60af3"
+  },
+  "provenance": {
+    "ai_provisional": "AI-generated, provisional and unreviewed",
+    "primary": "one project owner reviewer",
+    "subsequent_review": "Project owner confirmed later review and approval of the seven initially AI-assisted judgments at 6493b7a311034219a002e8c01c662bd2896275c3. The historical inputs and reporting groups are preserved."
+  },
+  "schema_version": 1
+}
