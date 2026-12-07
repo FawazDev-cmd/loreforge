@@ -1,9 +1,13 @@
 # Evaluation Framework and Quality Regression
 
-LoreForge uses deterministic offline evaluation as the first production baseline
-for RAG quality. The evaluator measures retrieval quality, citation correctness,
-groundedness, and abstention behavior without calling live providers, external
-services, PostgreSQL, Docker, or the FastAPI server.
+LoreForge supports deterministic fixture regression and offline retrieval
+benchmarks. The fixture evaluator scores stored retrieval and answer
+observations for ranking, citation, required-fact, and abstention regressions.
+It runs without live providers, PostgreSQL, Docker, or the FastAPI server.
+The [retrieval comparison](#offline-retrieval-comparison) and
+[paired reranking runner](#offline-paired-runner) exercise retrieval against
+frozen inputs. See the [pilot evidence](#acme-pilot-evidence) for what is
+available for review.
 
 ## Why Evaluation Matters
 
@@ -137,9 +141,10 @@ Exit codes:
 
 ## CI Readiness
 
-A future CI workflow can run the golden fixture after tests, Ruff, and mypy, then
-retain the JSON report as an artifact. The evaluator is offline and deterministic
-by default.
+The [backend CI job](../.github/workflows/ci.yml) runs pytest, including the
+[golden and degraded gate tests](../tests/evaluation/test_day39_runner_cli.py).
+Use the [local CLI commands](#local-commands) to write standalone fixture
+reports. The CI workflow defines no separate evaluation CLI or report upload step.
 
 ## Report Privacy
 
@@ -169,7 +174,7 @@ secret-like values.
 
 ## Live retrieval benchmark inputs
 
-LF-EVAL-001 Milestone 1 validates two UTF-8 JSON inputs locally through
+The offline retrieval benchmark validates two UTF-8 JSON inputs locally through
 `loreforge.evaluation.live_dataset.load_benchmark_dataset(dataset_path, corpus_path)`.
 Both files use `schema_version` `"1.0"`. The
 [synthetic corpus manifest](../tests/fixtures/evaluation/live_corpus_manifest.json)
@@ -328,8 +333,8 @@ leaves `.env` and application configuration untouched. Preflight
 checks exact catalog and chunk membership, chunk text digests, stored vector
 dimensions and usability, and compatibility with query embeddings. Run on a
 clean checkout for reproducible provenance and keep all inputs frozen for the
-duration. This profile performs one pass with a synthetic warm-up. Real-corpus
-pilot timing, repeated-run orchestration, and variability analysis are pending.
+duration. This profile performs one pass with a synthetic warm-up. Repeated runs
+and variability analysis require separate orchestration.
 
 ## Acme pilot corpus preparation
 
@@ -338,7 +343,7 @@ byte SHA-256 pins are in [`pilot_corpus.py`](../src/loreforge/evaluation/pilot_c
 [`inventory.json`](../demo-data/lf-eval-001-pilot/inventory.json) records page and
 chunk positions, source and normalized text hashes, chunking, and parser
 provenance. [`corpus.json`](../demo-data/lf-eval-001-pilot/corpus.json) is the
-validated v1 manifest to which future pilot judgments must bind. The Windows
+validated v1 manifest to which pilot judgments must bind. The Windows
 checkout converts all five source blobs to CRLF, which triggered pypdf
 `incorrect startxref pointer(1)` and object-stream recovery during the audit.
 Preparation ingests the exact pinned Git blob bytes. It reverses CRLF conversion
@@ -393,9 +398,9 @@ fusion with its default constant of 60. The comparison has no CrossEncoder
 stage. The existing paired reranking mode remains available without
 `--arms`. Each selected arm receives the same query and document scope.
 
-Pass the primary labels with `--dataset` and, if supplied, provisional
-labels with `--provisional-dataset`. Each dataset uses the version 1
-judgment schema and the same corpus manifest. Depth defaults to 10 for
+Pass the primary label set with `--dataset` and an optional separate label set
+with `--provisional-dataset`. Both datasets use the version 1 judgment schema
+and the same corpus manifest. Depth defaults to 10 for
 BM25, vector and the fused output. If changed, set all three depth options
 to the same value of at least five.
 
@@ -407,3 +412,22 @@ only queries with grades. Per-arm latency spans durable retrieval and
 includes query encoding for vector and hybrid. One synthetic encoder
 warm-up runs before timing. Model initialization, preflight and metric
 computation are outside the timed interval. p50 and p95 use nearest rank.
+
+## Acme pilot evidence
+
+The three-arm retrieval pilot contains eight human-reviewed queries. One query
+was labeled by a human. The project owner confirmed that they personally
+reviewed, verified, and approved the seven initially AI-assisted relevance
+judgments. The existing reports retain their original groups, named `primary`
+and `ai_provisional` by the CLI. These group names record the input provenance.
+The eight-query pilot is too small to establish a general ranking advantage.
+[LF-EVAL-001 engineering notes](agent/CURRENT_TASK.md#remaining-implementation-boundary)
+
+The [corpus manifest](../demo-data/lf-eval-001-pilot/corpus.json) and
+[inventory](../demo-data/lf-eval-001-pilot/inventory.json) document the frozen
+corpus inputs and preparation provenance. The pilot judgments, SQLite snapshot,
+and run reports are local artifacts. The committed
+[schema examples](#live-retrieval-benchmark-inputs) use synthetic judgments.
+The Acme comparison has no reranking stage, so evidence about CrossEncoder
+effects requires a separate paired study. Latency from this profile describes
+the warmed SQLite CPU runtime, with generation outside the timed stages.
