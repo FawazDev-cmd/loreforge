@@ -17,7 +17,7 @@ LoreForge is a retrieval-augmented generation (RAG) application for asking quest
 
 **Reproducibility.** The offline CLI checks a frozen SQLite snapshot and pinned local model artifacts, then records their digests, runtime versions, and retrieval settings. The checked-in Acme pilot inputs cover five PDFs and 52 chunks. [Local profile](docs/evaluation.md#local-real-pipeline-profile) · [CLI](src/loreforge/evaluation/live_cli.py) · [Corpus manifest](demo-data/lf-eval-001-pilot/corpus.json) · [Inventory](demo-data/lf-eval-001-pilot/inventory.json)
 
-**Evidence limits.** The Acme retrieval pilot used one human-labeled query and seven provisional AI-labeled queries. The AI labels have no independent human review. The repository publishes the corpus inputs, while pilot labels and run reports are local artifacts. Offline timings describe warmed SQLite/CPU retrieval and reranking. Production PostgreSQL and end-to-end answer latency are outside that measurement. [Pilot evidence](docs/evaluation.md#acme-pilot-evidence)
+**Pilot evidence.** The Acme retrieval pilot contains eight human-reviewed queries. The repository publishes the corpus inputs, while pilot labels and run reports are local artifacts. Offline measurements use a warmed SQLite/CPU runtime. [Judgment provenance and measurement limits](docs/evaluation.md#acme-pilot-evidence)
 
 ## Demo
 

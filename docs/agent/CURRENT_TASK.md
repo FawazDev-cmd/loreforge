@@ -30,7 +30,7 @@ Compare hybrid BM25 + vector + RRF with the existing CrossEncoder disabled and e
 
 ## Remaining implementation boundary
 
-A paired reranking study and a final 50-query corpus remain separate work. The Acme retrieval comparison uses one human-labeled query and seven queries with provisional AI labels. Those provisional judgments have no independent human review.
+A paired reranking study and a final 50-query corpus remain separate work. The Acme retrieval pilot contains eight human-reviewed queries. One was human-labeled, and the project owner confirmed that they personally verified and approved the seven initially AI-assisted relevance judgments.
 
 ## Open inputs and resource limits
 

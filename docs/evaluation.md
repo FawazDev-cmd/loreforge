@@ -398,9 +398,9 @@ fusion with its default constant of 60. The comparison has no CrossEncoder
 stage. The existing paired reranking mode remains available without
 `--arms`. Each selected arm receives the same query and document scope.
 
-Pass the primary labels with `--dataset` and, if supplied, provisional
-labels with `--provisional-dataset`. Each dataset uses the version 1
-judgment schema and the same corpus manifest. Depth defaults to 10 for
+Pass the primary label set with `--dataset` and an optional separate label set
+with `--provisional-dataset`. Both datasets use the version 1 judgment schema
+and the same corpus manifest. Depth defaults to 10 for
 BM25, vector and the fused output. If changed, set all three depth options
 to the same value of at least five.
 
@@ -415,10 +415,12 @@ computation are outside the timed interval. p50 and p95 use nearest rank.
 
 ## Acme pilot evidence
 
-The three-arm retrieval pilot used one human-labeled query and seven
-provisional AI-labeled queries. The AI labels have no independent human review.
-The CLI reports these groups separately. A single human-labeled query is
-insufficient to establish a general ranking advantage.
+The three-arm retrieval pilot contains eight human-reviewed queries. One query
+was labeled by a human. The project owner confirmed that they personally
+reviewed, verified, and approved the seven initially AI-assisted relevance
+judgments. The existing reports retain their original groups, named `primary`
+and `ai_provisional` by the CLI. These group names record the input provenance.
+The eight-query pilot is too small to establish a general ranking advantage.
 [LF-EVAL-001 engineering notes](agent/CURRENT_TASK.md#remaining-implementation-boundary)
 
 The [corpus manifest](../demo-data/lf-eval-001-pilot/corpus.json) and
