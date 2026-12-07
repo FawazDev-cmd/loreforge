@@ -41,6 +41,14 @@ A paired reranking study and a final 50-query corpus remain separate work. The A
 
 The README links to the [evaluation guide](../evaluation.md), implementation, and checked-in corpus inputs. The guide records the limits of the pilot labels and artifact availability. A separate paired reranking study and a larger human-reviewed corpus remain outside this documentation milestone.
 
+## LF-EVAL-004 · Phase 2A
+
+The [Acme replay procedure](../evaluation.md#replay-the-archived-comparison)
+verified the local archive and reproduced all 24 query–arm rankings and
+quality values from a clean detached checkout. The archive retains the
+original label groups and provenance. Sharing the corpus and derived data
+requires separate approval. The replay is ready for review.
+
 ## PR #1 frontend CI
 
 Reproduced five operations failures and six more frontend failures from stale assertions. The tests now cover both responsive navigation landmarks and the current operations, sign-in, document error, and citation UI.

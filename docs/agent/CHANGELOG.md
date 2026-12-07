@@ -8,6 +8,8 @@ This log records verified changes to agent context and active work. Git history 
 
 ## 2026-12-07
 
+- Added the Acme pilot replay manifest, verifier, and focused tests for LF-EVAL-004 Phase 2A. Replayed from clean revision `6493b7a311034219a002e8c01c662bd2896275c3` and matched all 24 rankings and quality metrics. The 86 focused tests passed. Historical artifacts were preserved.
+
 - Recorded the project owner's confirmation that they personally verified and approved the seven initially AI-assisted judgments. The pilot now documents eight human-reviewed queries and retains the original reporting groups.
 
 - Documented the existing evaluation modes for LF-EVAL-002 from merged main revision `deb2132ffd29535e73d037f52a86d188bf3f11f2`. Verified 62 internal Markdown links, both public demo links, the pilot manifest digest and five pinned source blobs, and all nine fixture-runner tests. The LF-EVAL-001 benchmark was outside this validation.
