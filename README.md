@@ -19,6 +19,39 @@ LoreForge is a retrieval-augmented generation (RAG) application for asking quest
 
 **Pilot evidence.** The Acme retrieval pilot contains eight human-reviewed queries. The repository publishes the corpus inputs, while pilot labels and run reports are local artifacts. Offline measurements use a warmed SQLite/CPU runtime. [Judgment provenance and measurement limits](docs/evaluation.md#acme-pilot-evidence)
 
+## Retrieval Evaluation & Engineering Decisions
+
+LF-EVAL-004 Phase 2B tested whether CrossEncoder reranking improves the final five retrieved chunks enough to justify its inference cost. This is a retrieval-subsystem evaluation, not a full RAG application evaluation: generation, citation enforcement, HTTP transport, frontend behavior, and production database/network effects were not measured.
+
+### Controlled comparison
+
+- **Baseline:** durable SQLite hybrid retrieval (BM25 + vector + Reciprocal Rank Fusion) in fused order.
+- **Reranked:** the same ten-item candidate pool scored by the pinned local CrossEncoder, then truncated to five results.
+- **Controls:** 32 owner-approved judged queries over five documents and 52 chunks; CPU-only execution; one thread; batch size 8; semantic, lexical, and candidate depth 10; RRF constant 60; final cutoff 5.
+
+### Validated 32-query results
+
+Quality values are means over all 32 completed judged queries. Deltas are reranked minus baseline.
+
+| Arm | Recall@5 | MRR@5 | nDCG@5 |
+| --- | ---: | ---: | ---: |
+| Baseline hybrid | 0.942857 | 0.940104 | 0.913503 |
+| CrossEncoder reranked | 0.941295 | 0.911458 | 0.889559 |
+| Delta | -0.001563 | -0.028646 | -0.023945 |
+
+| Measurement | p50 | p95 |
+| --- | ---: | ---: |
+| Hybrid retrieval | 211.935 ms | 543.818 ms |
+| CrossEncoder reranking | 12,950.420 ms | 19,847.671 ms |
+| Baseline end-to-end retrieval arm | 212.022 ms | 543.948 ms |
+| Reranked end-to-end retrieval arm | 13,183.979 ms | 20,377.905 ms |
+
+Reranking reduced all three aggregate quality metrics in this configuration while adding a median 12,950.420 ms reranker stage. The validated engineering decision is therefore to keep CrossEncoder reranking **disabled by default**, while retaining `LOREFORGE_RERANKER_PROVIDER=local` as an explicit opt-in for a workload with a documented latency budget and independent quality evidence.
+
+### Evaluation workflow and evidence
+
+The workflow froze the approved query dataset, corpus snapshot, relevance judgments, SQLite database, embedding model, and reranker model before measurement. Each query used one shared candidate pool for both arms. The result was independently checked for valid JSON, 32 complete query records, candidate-pool equality, configuration consistency, and recorded dataset, corpus, database, and model hashes. See the [final evaluation report](docs/evaluation/LF-EVAL-004-phase2b-final-v1/LF-EVAL-004-phase2b-final-evaluation-report.md) and the [reranking architecture decision record](docs/evaluation/LF-EVAL-004-phase2b-final-v1/reranking-architecture-decision-record.md).
+
 ## Demo
 
 **Video demo:** [Watch the LoreForge demo](https://youtu.be/Rc5Mw40AP90)
@@ -42,7 +75,7 @@ https://youtu.be/Rc5Mw40AP90
 | --- | --- |
 | Ingestion | PDF validation, page-aware parsing, text normalization, citation-aware chunking, indexing orchestration |
 | Retrieval | Semantic vector search, BM25 lexical search, Reciprocal Rank Fusion, metadata filtering, duplicate elimination |
-| Reranking | Local CrossEncoder reranker with startup warm-up support |
+| Reranking | Optional local CrossEncoder reranker with startup warm-up support |
 | Generation | Provider-independent generation with Gemini and OpenRouter adapters |
 | Grounding | Evidence context construction, grounded prompts, citation extraction, citation enforcement, validated answers |
 | Persistence | PostgreSQL-backed metadata, users, ownership, indexing state, chunks, embeddings, and retrieval records |
@@ -216,7 +249,7 @@ Common production-facing settings include:
 - `LOREFORGE_AUTH_DEMO_USER_IDS=...` for read-only demo users
 - `LOREFORGE_DOCUMENT_EMBEDDINGS_PROVIDER=local|gemini`
 - `LOREFORGE_QUERY_EMBEDDINGS_PROVIDER=local|gemini`
-- `LOREFORGE_RERANKER_PROVIDER=local`
++ `LOREFORGE_RERANKER_PROVIDER=disabled|local` (disabled by default; `local` is an explicit opt-in)
 - `LOREFORGE_LLM_PROVIDER=gemini|openrouter`
 
 Secrets are supplied through environment variables and are not required for the default offline test path.
